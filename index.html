@@ -76,6 +76,15 @@ html,body{height:100%;background:#0c0c0d;color:#ddd;overflow:hidden;
 .prog{position:absolute;left:9%;bottom:7%;height:max(2px,6%);width:calc(82% * var(--p,0));border-radius:2px;background:rgba(0,0,0,.55);display:none}
 .pad.on .prog,.pad.stopping .prog{display:block}
 .pad.shiftkey{--c:235 235 235}
+/* SHIFT で働きが変わるボタン：文字の最後に小さな ▲。SHIFT 中は、何が起きるかを右下に出す */
+body.shift .pad.shf .lb{white-space:pre-wrap}
+body.shift .pad.shf .lb::after{content:' ▲';font-size:1.05em;opacity:.6}
+.pad.on .shx,.pad.queued .shx,.ctl.sel .shx{color:rgba(0,0,0,.75)}
+body.shift .ctl.bank.sel .sub{color:rgba(0,0,0,.75)}
+.shx{position:absolute;right:9%;bottom:8%;font-weight:800;font-size:max(7px,calc(var(--s)*.11));color:#fff;opacity:0;pointer-events:none}
+body.shift .pad.shf .shx{opacity:1}
+body.shift .ctl.menu.shf .sub{opacity:0}
+body.shift .pad:not(.shf):not(.shiftkey){opacity:.4}
 .pad.shiftkey .lb{font-size:max(8px,calc(var(--s)*.16))}
 body.shift .pad.shiftkey{transition:none;background:linear-gradient(#f2f2f2,#cfcfcf);box-shadow:0 0 calc(var(--s)*.3) rgba(255,255,255,.5)}
 body.shift .pad.shiftkey .lb{color:#111}
@@ -199,6 +208,7 @@ body.port.ccw #app{padding:max(6px,env(safe-area-inset-left)) max(8px,env(safe-a
     <div class="rot" id="qsel"><span>メモリーの補正</span><div class="rb" data-q="8">1/8</div><div class="rb" data-q="16">1/16</div><div class="rb" data-q="32">1/32</div><div class="rb" data-q="off">OFF</div></div>
     <div class="rot"><span>録音中のクリック（ループが鳴っていない時）</span><div class="rb" id="metro">ON</div></div>
     <ul>
+      <li><b>▲</b>　SHIFT を押している間、働きが変わるボタンに ▲ が出る</li>
       <li><b>LOOP</b>　押す＝次の小節の頭で ON・OFF</li>
       <li><b>SHIFT＋LOOP</b>　すぐに ON・OFF（拍はずれない）</li>
       <li><b>SHIFT＋パッド</b>　押さえている間、16分で連打</li>
@@ -734,6 +744,7 @@ const shiftOn=()=>shiftPtr.size>0||keyShift;
 function updShift(){document.body.classList.toggle('shift',shiftOn())}
 const flashT=new WeakMap();
 function flash(el){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');clearTimeout(flashT.get(el));flashT.set(el,setTimeout(()=>el.classList.remove('hit'),80))}
+function shMark(el,t){el.classList.add('shf');if(t){const x=document.createElement('span');x.className='shx';x.textContent=t;el.appendChild(x)}return el}
 function mkPad(label,col,sub){const el=document.createElement('div');el.className='pad';el.style.setProperty('--c',col);
   el.innerHTML='<span class="lb"></span>'+(sub?'<span class="sub">'+sub+'</span>':'')+'<span class="prog"></span>';el.querySelector('.lb').textContent=label;return el}
 const held=new Map();
@@ -746,7 +757,7 @@ const lg=$('lgrid');
 for(let r=0;r<5;r++)for(let c=0;c<2;c++){
   if(c===0&&r===4){const el=mkPad('SHIFT','235 235 235');shiftEl=el;el.classList.add('shiftkey');lg.appendChild(el);
     press(el,pid=>{shiftPtr.add(pid);updShift();return()=>{shiftPtr.delete(pid);updShift()}});continue}
-  const i=c===0?r:4+r,l=loopSt[i],el=mkPad(l.d.n,l.d.col,'LOOP');lg.appendChild(el);loopEls[i]=el;
+  const i=c===0?r:4+r,l=loopSt[i],el=mkPad(l.d.n,l.d.col,'LOOP');shMark(el);lg.appendChild(el);loopEls[i]=el;
   press(el,()=>{toggleLoop(l,shiftOn())})}
 /* 真ん中の6列：パッド */
 const padEls=[];const pg=$('pgrid');
@@ -755,12 +766,13 @@ for(let r=0;r<5;r++)for(let c=0;c<6;c++){const el=mkPad('','200 200 200');pg.app
 const elOf=d=>d.bi===bank?padEls[d.r*6+d.c].el:null;
 /* 右の2列：MENU・STOP／BANK A〜D・MEMORY 1〜4 */
 const cg=$('cgrid'),ctl=(label,col,sub)=>{const el=mkPad(label,col,sub);el.classList.add('ctl');cg.appendChild(el);return el};
-const menuEl=ctl('MENU','159 208 255',' '),stopEl=ctl('STOP','235 235 235');menuEl.classList.add('menu');
+const menuEl=ctl('MENU','159 208 255',' '),stopEl=ctl('STOP','235 235 235');menuEl.classList.add('menu');shMark(stopEl);shMark(menuEl,'NEXT');menuEl.classList.remove('shf');
 const bankEls=[],memEls=[];
-for(let i=0;i<4;i++){{const e=ctl('BANK\n'+'ABCD'[i],BANK_COL[i],['LOW','HIGH','ECHO','RADIO'][i]);e.classList.add('bank');bankEls.push(e)}
-  const el=ctl('MEM '+(i+1),'170 170 180',' ');el.classList.add('mem');memEls.push(el);
+for(let i=0;i<4;i++){{const e=ctl('BANK\n'+'ABCD'[i],BANK_COL[i],['LOW','HIGH','ECHO','RADIO'][i]);e.classList.add('bank','shf');bankEls.push(e)}
+  const el=ctl('MEM '+(i+1),'170 170 180',' ');el.classList.add('mem');shMark(el,'MUTE');memEls.push(el);
   press(el,()=>{memPress(i);const tm=setTimeout(()=>{memClear(i);flash(el)},650);return()=>clearTimeout(tm)})}
-function labelPads(){for(const p of padEls){const d=BANKS[bank][p.r][p.c];p.el.style.setProperty('--c',d.col);p.el.querySelector('.lb').textContent=d.n}
+function labelPads(){for(const p of padEls){const d=BANKS[bank][p.r][p.c];p.el.style.setProperty('--c',d.col);p.el.querySelector('.lb').textContent=d.n;
+    p.el.classList.toggle('shf',!d.fx)}
   bankEls.forEach((e,i)=>e.classList.toggle('sel',i===bank));
   for(const p of padEls)p.el.classList.remove('hit')}
 labelPads();
@@ -998,7 +1010,7 @@ function autoTick(){const a=auto;if(!a||!live()||retempoBusy)return;const now=AC
   if(a.nextT<now+.05)a.nextT=nextBar(now+.35);                      // 画面が裏にあって遅れたとき
   while(a.nextT<now+.4){planBar(a.nextT);a.nextT+=BAR}
   a.q=a.q.filter(e=>{if(e.t<now+.1){if(e.t>now-.05)hitPad(e.d,null,e.t);return false}return true})}
-function showAuto(){const on=!!auto;document.body.classList.toggle('auto',on);
+function showAuto(){const on=!!auto;document.body.classList.toggle('auto',on);menuEl.classList.toggle('shf',on);
   updMenuSub();
   $('autoBtn').innerHTML=on?'■ 自動演奏を止める':'▶ 自動演奏<small>一緒に叩ける</small>'}
 function autoStart(){if(auto||demo||!ready)return;audioCheck();if(!live())return;
