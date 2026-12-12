@@ -40,7 +40,16 @@ html,body{height:100%;background:#0c0c0d;color:#ddd;overflow:hidden;
   border-radius:calc(var(--s)*.14);background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
 #lgrid{grid-template-columns:repeat(2,var(--s))}
 #pgrid{grid-template-columns:repeat(6,var(--s))}
-#cgrid{grid-template-columns:repeat(2,var(--s))}
+#cgrid{grid-template-columns:repeat(2,var(--s));position:relative}
+#songpop{display:none;position:absolute;left:0;top:0;width:0;height:0;z-index:20;pointer-events:none}#songpop.on{display:block}
+#songpop .sb{--c:159 208 255;pointer-events:auto;position:absolute;width:var(--s);height:var(--s);border-radius:calc(var(--s)*.1);
+  background:linear-gradient(rgb(var(--c) / .16),rgb(var(--c) / .16)),rgba(16,18,24,.96);
+  box-shadow:inset 0 0 0 2px rgb(var(--c) / .6),0 0 calc(var(--s)*.2) rgba(0,0,0,.7);color:rgb(var(--c));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*.03)}
+#songpop .sb b{font-weight:900;font-size:calc(var(--s)*.36);line-height:1}
+#songpop .sb i{font-style:normal;font-weight:800;font-size:max(9px,calc(var(--s)*.17));letter-spacing:.04em;line-height:1}
+#songpop .sb.cur{background:linear-gradient(rgb(var(--c) / .34),rgb(var(--c) / .34)),rgba(16,18,24,.96)}
+#songpop .sb.hot{background:rgb(var(--c));color:#0d1016}
 .mem .sub{left:9%;right:auto;color:rgb(var(--c) / .9)}
 .mem.on .sub{color:rgba(0,0,0,.6)}
 .mem.rec{animation:recb .68s steps(2,jump-none) infinite}
@@ -81,6 +90,7 @@ html,body{height:100%;background:#0c0c0d;color:#ddd;overflow:hidden;
   -webkit-mask:var(--ic) left bottom/contain no-repeat;mask:var(--ic) left bottom/contain no-repeat;transition:background .3s}
 .pad.on .ic,.pad.hit .ic,.ctl.sel .ic,.ctl.beat1 .ic{background:rgba(0,0,0,.35)}
 .pad.hit .ic{transition:none}
+.ic.flip{transform:scaleX(-1)}
 body.noic .ic{display:none!important}
 /* SHIFT で働きが変わるボタン：文字の最後に小さな ▲。SHIFT 中は、何が起きるかを右下に出す */
 body.shift .pad.shf .lb{white-space:pre-wrap}
@@ -108,7 +118,8 @@ body.shift .pad.shiftkey .lb{color:#111}
 .big i:nth-of-type(-n+5){color:#5a3927}
 .big i:nth-of-type(n+6){color:#485628}
 .big b{font-weight:900;color:#5dff8a;text-shadow:0 0 4px #3dff74,0 0 12px rgba(61,255,116,.7),0 0 26px rgba(61,255,116,.4)}
-#start .big{font-size:46px}
+#start .big{font-size:46px;position:relative;z-index:1}
+#fly{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 #start .tap{position:absolute;left:0;right:0;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 34px);font:700 12px/1 system-ui;letter-spacing:.3em;color:#46484d}
 #start .meter{position:absolute;left:50%;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 58px);transform:translateX(-50%);width:200px;height:4px;border-radius:2px;background:#1c1d20;overflow:hidden;display:none}
 #start .meter i{display:block;height:100%;width:0;background:#55585e}
@@ -162,7 +173,7 @@ body.shift .pad.shiftkey .lb{color:#111}
 @media (max-width:520px){.mrow .mdemo small{display:none}}
 .mrow .mdemo.next{flex:none;padding:0 12px;display:none}body.auto .mrow .mdemo.next{display:flex}
 .mdemo.auto{background:linear-gradient(#7a4fa8,#563579);color:#f4eaff}
-body.auto .ctl.menu .sub{color:#d8c2ff;opacity:1}
+body.auto .ctl.menu .sub{color:#d8c2ff;opacity:1;white-space:pre;text-align:right;line-height:1.1;font-weight:800;font-size:max(9px,calc(var(--s)*.16))}
 body.rec .ctl.menu .sub{color:#ff6b6b;opacity:1}
 /* SHIFT を押している間だけ、BANK にエフェクト名を出す */
 .ctl.bank .sub{opacity:0}
@@ -172,17 +183,20 @@ body.shift .ctl.bank .sub{opacity:1;color:#fff}
 .rb.recon{background:#e04848;color:#fff}
 #finger,#finger2{position:absolute;left:0;top:0;width:calc(var(--s)*.46);height:calc(var(--s)*.46);margin:calc(var(--s)*-.23) 0 0 calc(var(--s)*-.23);
   border-radius:50%;background:rgba(255,255,255,.28);border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 3px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.6);
-  pointer-events:none;z-index:6;opacity:0;transition:left .32s cubic-bezier(.3,.7,.3,1),top .32s cubic-bezier(.3,.7,.3,1),transform .09s,opacity .3s}
+  pointer-events:none;z-index:9;opacity:0;transition:left .46s cubic-bezier(.3,.7,.3,1),top .46s cubic-bezier(.3,.7,.3,1),transform .09s,opacity .3s}
 #finger.show,#finger2.show{opacity:1}
 #finger.down,#finger2.down{transform:scale(.72);background:rgba(255,255,255,.62)}
-#cap{position:absolute;left:50%;bottom:calc(var(--s)*.25);transform:translateX(-50%);width:max-content;max-width:78%;padding:8px 18px;border-radius:10px;
+#cap{position:absolute;left:50%;bottom:max(4px,calc(var(--s)*.06));transform:translateX(-50%);width:max-content;max-width:78%;padding:8px 18px;border-radius:10px;
   background:rgba(6,6,8,.86);border:1px solid rgba(255,255,255,.12);color:#fff;font:700 max(13px,calc(var(--s)*.25))/1.4 system-ui,sans-serif;
   text-align:center;z-index:7;pointer-events:none;display:none;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 #cap.show{display:block}
-#cap.top{bottom:auto;top:calc(var(--s)*.25)}
+#cap.upper{top:max(4px,calc(var(--s)*.06));bottom:auto}
+body.demo #demoX.lower{top:auto;bottom:8px}
 #demoX{position:absolute;right:max(10px,calc(var(--s)*.15));top:max(8px,calc(var(--s)*.1));z-index:8;display:none;padding:6px 12px;border-radius:16px;
   background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);color:#ddd;font:700 12px system-ui}
 body.demo #demoX{display:block}
+body.demo #finger{z-index:21}
+body.demo #songpop .sb{pointer-events:none}
 .mclose{margin:0 auto;width:120px;height:34px;border-radius:6px;background:#2c2e33;color:#fff;font:700 13px/34px system-ui;text-align:center;letter-spacing:.1em}
 .mclose:active{background:#45474d}
 /* 縦画面：#app を回すので、ノッチなどの余白も回した向きに合わせる */
@@ -223,6 +237,7 @@ body.port.ccw #app{padding:max(6px,env(safe-area-inset-left)) max(8px,env(safe-a
   </div>
 </div>
 <div class="ov" id="start">
+  <canvas id="fly"></canvas>
   <div class="big"><i>r</i><i>i</i><i>g</i><i>h</i><i>t</i><b>H</b><i>a</i><i>n</i><i>d</i></div>
   <div class="tap" id="tapTxt">TAP TO START</div>
   <div class="meter"><i id="meter"></i></div>
@@ -237,7 +252,7 @@ const $=id=>document.getElementById(id);
 /* ============================================================
    ことば：日本語・英語・韓国語。初めは OS の言語（それ以外は英語）。MENU のいちばん下で切り替え
    ============================================================ */
-const I18N={"ja": {"demoX": "✕ 終了", "demoBtn": "▶ 使い方ムービー<small>音が出ます</small>", "autoBtn": "▶ 自動演奏<small>一緒に叩ける</small>", "autoStop": "■ 自動演奏を止める", "next": "⏭ 次へ", "rot": "縦画面のとき", "rotR": "右回り ↻", "rotL": "左回り ↺", "swing": "スウィング", "rec": "録音（WAV）", "recStart": "● 録音", "recStop": "■ 止めて保存", "quant": "メモリーの補正", "icons": "ボタンの絵", "show": "あり", "hide": "なし", "metro": "録音中のクリック（ループが鳴っていない時）", "lang": "Language", "retempo": "作り直し中…", "apps": "アプリ一覧に移動します。\nこのゲームを離れますがよろしいですか？", "help": [["▲", "SHIFT を押している間、働きが変わるボタンに ▲ が出る"], ["LOOP", "押す＝次の小節の頭で ON・OFF"], ["SHIFT＋LOOP", "すぐに ON・OFF（拍はずれない）"], ["SHIFT＋パッド", "押さえている間、16分で連打"], ["BANK A〜D", "パッド30個の音の組を切り替え"], ["MEM 1〜4", "押す＝録音（2小節をくり返し重ね録り）→ もう一度押す＝再生。中身は閉じても残る<br>再生中に押す＝また重ね録り ／ SHIFT＋押す＝ミュート・戻す ／ 長押し＝消す"], ["STOP", "次の小節でループとメモリーを全部止める（SHIFT＋で すぐ）"], ["SHIFT＋BANK", "押さえている間だけエフェクト。A＝こもる　B＝細く　C＝エコー　D＝ラジオ"], ["録音（WAV）", "● 録音で開始（最長5分）。演奏中は MENU に ● REC。MENU を開いて ■ で止めると保存"], ["スウィング", "50＝まっすぐ。大きいほど跳ねる（MPC の SWING と同じ）"], ["自動演奏", "作業中に流しておける BGM。8〜24小節ごとに場面が変わる。ピアノやエレピのメロディー、こもった音から開く所、エコーの深い所もある。SHIFT＋MENU（または ⏭ 次へ）で次の場面へ。上に重ねて叩いてもOK。演奏中は MENU に「AUTO」と出る。止めるのは STOP か、MENU のこのボタン"], ["使い方ムービー", "この画面のいちばん上のボタン。途中で止めるときは右上の ✕"], ["MENU", "拍に合わせて光る（明るいのが1拍目）"]], "d_intro": "rightHand の使い方を、音を出しながら紹介します", "d_loop": "左の2列は「ループ」。押すと、次の小節の頭から鳴りはじめます", "d_wait": "点滅しているのは「次の小節を待っている」しるし", "d_bass": "ベースを重ねて…", "d_keys": "エレピも。ループはいくつでも重ねられます", "d_pads": "真ん中の30個は「パッド」。叩いた瞬間に鳴ります", "d_bank": "右の BANK A〜D で、パッドの音の組を切り替えます", "d_bankB": "BANK B はピアノ。メロディーも弾けます", "d_repeat": "SHIFT を押しながらパッドを押さえると、16分で連打（ノートリピート）", "d_mem": "MEM を押すと録音。2小節をくり返しながら、叩いた音を覚えます", "d_quant": "少しくらいタイミングがずれても、16分にそろえて記録します", "d_play": "もう一度押すと再生。何周でも重ね録りできます", "d_stop": "STOP は、次の小節でループとメモリーをまとめて止めます", "d_now": "SHIFT＋ループなら、待たずにすぐ鳴ります（拍はずれません）", "d_fx": "SHIFT 中は、働きが変わるボタンに ▲。SHIFT＋BANK はエフェクト。A で、こもった音に", "d_echo": "C はエコー。離すと元に戻ります", "d_tape": "最後は TAPE STOP。テープが止まるように、全部を止めます", "d_end": "MENU には自動演奏・録音・テンポやスウィングもあります。さあ、叩いてみよう！"}, "en": {"demoX": "✕ Exit", "demoBtn": "▶ How to play<small>with sound</small>", "autoBtn": "▶ Auto play<small>jam along</small>", "autoStop": "■ Stop auto play", "next": "⏭ Next", "rot": "Portrait", "rotR": "Right ↻", "rotL": "Left ↺", "swing": "Swing", "rec": "Record (WAV)", "recStart": "● REC", "recStop": "■ Stop & save", "quant": "Quantize", "icons": "Button icons", "show": "On", "hide": "Off", "metro": "Click while recording (when no loop plays)", "lang": "Language", "retempo": "Rebuilding…", "apps": "This will take you to the app list.\nDo you want to leave this game?", "help": [["▲", "While SHIFT is held, ▲ marks buttons that do something else"], ["LOOP", "Tap = on/off at the start of the next bar"], ["SHIFT＋LOOP", "On/off right away (stays in time)"], ["SHIFT＋PAD", "Hold for 16th-note repeat"], ["BANK A–D", "Switch the set of 30 pad sounds"], ["MEM 1–4", "Tap = record (loops 2 bars so you can overdub) → tap again = play. Kept after you close the app<br>Tap while playing = overdub again / SHIFT＋tap = mute・unmute / hold = clear"], ["STOP", "Stops all loops and memories at the next bar (SHIFT＋ for right away)"], ["SHIFT＋BANK", "Effect while held. A = muffled　B = thin　C = echo　D = radio"], ["Record (WAV)", "Start with ● REC (up to 5 min). MENU shows ● REC while recording. Open MENU and tap ■ to stop and save"], ["Swing", "50 = straight. Higher = bouncier (same as MPC SWING)"], ["Auto play", "Background music while you work. The scene changes every 8–24 bars: piano and EP melodies, a muffled sound that opens up, deep echo. SHIFT＋MENU (or ⏭ Next) jumps to the next scene. Play along on top. MENU shows “AUTO” while it plays. Stop it with STOP or this button in MENU"], ["How to play", "The button at the top of this screen. To stop it midway, tap ✕ at the top right"], ["MENU", "Flashes with the beat (brighter = beat 1)"]], "d_intro": "Here is how to play rightHand, with sound.", "d_loop": "The two left columns are loops. Tap one and it starts at the next bar.", "d_wait": "Blinking means it is waiting for the next bar.", "d_bass": "Add the bass…", "d_keys": "And the keys. Stack as many loops as you like.", "d_pads": "The 30 in the middle are pads. They sound the moment you hit them.", "d_bank": "BANK A–D on the right switch the pad sounds.", "d_bankB": "BANK B is piano. You can play melodies too.", "d_repeat": "Hold SHIFT and hold a pad for 16th-note repeat.", "d_mem": "Tap MEM to record. It loops 2 bars and remembers what you hit.", "d_quant": "Even if your timing is a little off, it snaps to 16th notes.", "d_play": "Tap again to play. Overdub as many times as you like.", "d_stop": "STOP stops all loops and memories at the next bar.", "d_now": "SHIFT + loop starts right away (still in time).", "d_fx": "While SHIFT is held, ▲ marks buttons that change. SHIFT + BANK is an effect. A muffles the sound.", "d_echo": "C is echo. Let go and it goes back.", "d_tape": "Finally, TAPE STOP. Everything slows down like a tape.", "d_end": "MENU also has auto play, recording, tempo and swing. Now give it a try!"}, "ko": {"demoX": "✕ 종료", "demoBtn": "▶ 사용법 영상<small>소리가 나요</small>", "autoBtn": "▶ 자동 연주<small>같이 칠 수 있어요</small>", "autoStop": "■ 자동 연주 멈추기", "next": "⏭ 다음", "rot": "세로 화면일 때", "rotR": "오른쪽 ↻", "rotL": "왼쪽 ↺", "swing": "스윙", "rec": "녹음 (WAV)", "recStart": "● 녹음", "recStop": "■ 멈추고 저장", "quant": "메모리 보정", "icons": "버튼 그림", "show": "표시", "hide": "숨김", "metro": "녹음 중 클릭 (루프가 없을 때)", "lang": "Language", "retempo": "다시 만드는 중…", "apps": "앱 목록으로 이동합니다.\n이 게임을 나가시겠습니까?", "help": [["▲", "SHIFT를 누르는 동안 기능이 바뀌는 버튼에 ▲가 표시돼요"], ["LOOP", "누르기 = 다음 마디 처음에 ON・OFF"], ["SHIFT＋LOOP", "바로 ON・OFF (박자는 어긋나지 않아요)"], ["SHIFT＋패드", "누르고 있는 동안 16분음표로 연타"], ["BANK A〜D", "패드 30개의 소리 묶음을 바꿔요"], ["MEM 1〜4", "누르기 = 녹음 (2마디를 반복하며 겹쳐 녹음) → 다시 누르기 = 재생. 앱을 닫아도 남아요<br>재생 중 누르기 = 다시 겹쳐 녹음 / SHIFT＋누르기 = 음소거・해제 / 길게 누르기 = 지우기"], ["STOP", "다음 마디에서 루프와 메모리를 모두 멈춰요 (SHIFT＋는 바로)"], ["SHIFT＋BANK", "누르고 있는 동안만 이펙트. A = 먹먹하게　B = 가늘게　C = 에코　D = 라디오"], ["녹음 (WAV)", "● 녹음으로 시작 (최대 5분). 녹음 중에는 MENU에 ● REC. MENU를 열고 ■를 누르면 멈추고 저장"], ["스윙", "50 = 똑바로. 클수록 더 통통 튀어요 (MPC의 SWING과 같아요)"], ["자동 연주", "작업하면서 틀어 두는 BGM. 8〜24마디마다 장면이 바뀌어요. 피아노・일렉피아노 멜로디, 먹먹한 소리가 열리는 부분, 에코가 깊은 부분도 있어요. SHIFT＋MENU (또는 ⏭ 다음)로 다음 장면으로. 위에 같이 쳐도 돼요. 연주 중에는 MENU에 「AUTO」가 표시돼요. 멈출 때는 STOP 또는 MENU의 이 버튼"], ["사용법 영상", "이 화면 맨 위의 버튼. 중간에 멈추려면 오른쪽 위의 ✕"], ["MENU", "박자에 맞춰 빛나요 (밝은 것이 1박)"]], "d_intro": "rightHand 사용법을 소리와 함께 소개할게요", "d_loop": "왼쪽 두 줄은 「루프」. 누르면 다음 마디 처음부터 울려요", "d_wait": "깜빡이는 건 「다음 마디를 기다리는 중」이라는 표시", "d_bass": "베이스를 겹치고…", "d_keys": "일렉피아노도. 루프는 몇 개든 겹칠 수 있어요", "d_pads": "가운데 30개는 「패드」. 치는 순간 소리가 나요", "d_bank": "오른쪽 BANK A〜D로 패드 소리 묶음을 바꿔요", "d_bankB": "BANK B는 피아노. 멜로디도 칠 수 있어요", "d_repeat": "SHIFT를 누른 채 패드를 누르고 있으면 16분음표로 연타 (노트 리피트)", "d_mem": "MEM을 누르면 녹음. 2마디를 반복하면서 친 소리를 기억해요", "d_quant": "타이밍이 조금 어긋나도 16분음표에 맞춰 기록해요", "d_play": "다시 누르면 재생. 몇 번이든 겹쳐 녹음할 수 있어요", "d_stop": "STOP은 다음 마디에서 루프와 메모리를 한꺼번에 멈춰요", "d_now": "SHIFT＋루프는 기다리지 않고 바로 울려요 (박자는 어긋나지 않아요)", "d_fx": "SHIFT를 누르는 동안 기능이 바뀌는 버튼에 ▲. SHIFT＋BANK는 이펙트. A는 먹먹한 소리로", "d_echo": "C는 에코. 손을 떼면 원래대로 돌아와요", "d_tape": "마지막은 TAPE STOP. 테이프가 멈추듯 전부 멈춰요", "d_end": "MENU에는 자동 연주・녹음・템포와 스윙도 있어요. 자, 쳐 보세요!"}};
+const I18N={"ja": {"demoX": "✕ 終了", "demoBtn": "▶ 使い方ムービー<small>音が出ます</small>", "autoBtn": "▶ 自動演奏<small>一緒に叩ける</small>", "autoStop": "■ 自動演奏を止める", "next": "⏭ 次へ", "rot": "縦画面のとき", "rotR": "右回り ↻", "rotL": "左回り ↺", "swing": "スウィング", "rec": "録音（WAV）", "recStart": "● 録音", "recStop": "■ 止めて保存", "quant": "メモリーの補正", "icons": "ボタンの絵", "show": "あり", "hide": "なし", "metro": "録音中のクリック（ループが鳴っていない時）", "lang": "Language", "retempo": "作り直し中…", "apps": "アプリ一覧に移動します。\nこのゲームを離れますがよろしいですか？", "help": [["▲", "SHIFT を押している間、働きが変わるボタンに ▲ が出る"], ["LOOP", "押す＝次の小節の頭で ON・OFF"], ["SHIFT＋LOOP", "すぐに ON・OFF（拍はずれない）"], ["SHIFT＋パッド", "押さえている間、16分で連打"], ["BANK A〜D", "パッド30個の音の組を切り替え"], ["MEM 1〜4", "押す＝録音（2小節をくり返し重ね録り）→ もう一度押す＝再生。中身は閉じても残る<br>再生中に押す＝また重ね録り ／ SHIFT＋押す＝ミュート・戻す ／ 長押し＝消す"], ["STOP", "次の小節でループとメモリーを全部止める（SHIFT＋で すぐ）"], ["SHIFT＋BANK", "押さえている間だけエフェクト。A＝こもる　B＝細く　C＝エコー　D＝ラジオ"], ["録音（WAV）", "● 録音で開始（最長5分）。演奏中は MENU に ● REC。MENU を開いて ■ で止めると保存"], ["スウィング", "50＝まっすぐ。大きいほど跳ねる（MPC の SWING と同じ）"], ["自動演奏", "作業中に流しておける BGM。8〜24小節ごとに場面が変わる。ピアノやエレピのメロディー、こもった音から開く所、エコーの深い所もある。自動演奏中は MEM 1・2 が曲の切り替え（次の曲・前の曲）、MEM 3・4 が場面の切り替え（番号が1つ先・1つ前）になる。曲は5曲あり、キー・テンポ・ドラムが違う（MENU を押したまま指を動かすと選べる：左 1・左下 2・下 3・右下 4・右 5。手で遊ぶときも、鳴っているループが次の小節でその曲に変わる）。しばらく流すと次の曲へ。MENU には「曲-場面」の番号が出る（場面は 12 の次が 1）。SHIFT＋MENU や ⏭ 次へ でも次へ進める。上に重ねて叩いてもOK。演奏中は MENU に「AUTO」と出る。止めるのは STOP か、MENU のこのボタン"], ["使い方ムービー", "この画面のいちばん上のボタン。途中で止めるときは右上の ✕"], ["MENU", "拍に合わせて光る（明るいのが1拍目）"]], "d_intro": "白い丸が指の動きです。まずは音を重ねてみましょう。", "d_loop": "左上の DRUMS 1 をタップ。ドラムがくり返し鳴ります。", "d_bass": "左の BASS をタップ。点滅が終わるとベースが加わります。", "d_keys": "KEYS で和音を重ねます。もう一度押すと和音だけ止まります。", "d_pads": "中央のボタンが「パッド」です。叩くとすぐに鳴ります。", "d_bank": "右の BANK B を押すと、中央のパッドの音が変わります。", "d_bankB": "上から3段目がピアノです。順に叩いてメロディーを弾きます。", "d_repeat": "BANK A に戻ります。SHIFT と HAT を押し続けると連打できます。", "d_mem": "空いている MEM をタップ。赤く点滅したら録音中です。", "d_record": "いちばん下のパッドで、声とスクラッチを録音します。", "d_play": "もう一度 MEM 1 をタップ。今の演奏が2小節ずつくり返されます。", "d_stop": "右上の STOP で、次の小節の頭に全部止まります。", "d_now": "SHIFT を押しながら左のループを押すと、すぐに音が加わります。", "d_fx": "SHIFT で機能が変わるボタンには ▲ が付きます。", "d_low": "SHIFT と BANK A を一緒に押すと、音がこもります。", "d_echo": "SHIFT を押したまま BANK C を押すと、やまびこのように響きます。", "d_tape": "中央の右下にある TAPE STOP で、音がゆっくり止まります。", "d_end": "今度はあなたの番です。MENU から好きな曲を選んでみましょう。", "d_song": "最後は曲選び。右上の MENU を長押しすると、5曲が並びます。", "d_flick": "指を滑らせて曲を選びます。今回は真下の「3 NIGHT」へ。", "d_release": "指を離すと曲が決まります。DRUMS 1 で聴いてみましょう。"}, "en": {"demoX": "✕ Exit", "demoBtn": "▶ How to play<small>with sound</small>", "autoBtn": "▶ Auto play<small>jam along</small>", "autoStop": "■ Stop auto play", "next": "⏭ Next", "rot": "Portrait", "rotR": "Right ↻", "rotL": "Left ↺", "swing": "Swing", "rec": "Record (WAV)", "recStart": "● REC", "recStop": "■ Stop & save", "quant": "Quantize", "icons": "Button icons", "show": "On", "hide": "Off", "metro": "Click while recording (when no loop plays)", "lang": "Language", "retempo": "Rebuilding…", "apps": "This will take you to the app list.\nDo you want to leave this game?", "help": [["▲", "While SHIFT is held, ▲ marks buttons that do something else"], ["LOOP", "Tap = on/off at the start of the next bar"], ["SHIFT＋LOOP", "On/off right away (stays in time)"], ["SHIFT＋PAD", "Hold for 16th-note repeat"], ["BANK A–D", "Switch the set of 30 pad sounds"], ["MEM 1–4", "Tap = record (loops 2 bars so you can overdub) → tap again = play. Kept after you close the app<br>Tap while playing = overdub again / SHIFT＋tap = mute・unmute / hold = clear"], ["STOP", "Stops all loops and memories at the next bar (SHIFT＋ for right away)"], ["SHIFT＋BANK", "Effect while held. A = muffled　B = thin　C = echo　D = radio"], ["Record (WAV)", "Start with ● REC (up to 5 min). MENU shows ● REC while recording. Open MENU and tap ■ to stop and save"], ["Swing", "50 = straight. Higher = bouncier (same as MPC SWING)"], ["Auto play", "Background music while you work. The scene changes every 8–24 bars: piano and EP melodies, a muffled sound that opens up, deep echo. During auto play, MEM 1 and 2 switch songs (next / previous) and MEM 3 and 4 switch scenes (next / previous number). There are 5 songs with different keys, tempos and drums (hold MENU and slide to pick one: left 1, down-left 2, down 3, down-right 4, right 5; when you play by hand, the playing loops change to that song at the next bar); after a while it moves to the next song. MENU shows “song-scene” (after scene 12 comes scene 1). SHIFT＋MENU or ⏭ Next also skip ahead. Play along on top. MENU shows “AUTO” while it plays. Stop it with STOP or this button in MENU"], ["How to play", "The button at the top of this screen. To stop it midway, tap ✕ at the top right"], ["MENU", "Flashes with the beat (brighter = beat 1)"]], "d_intro": "Follow the white circles to build a beat.", "d_loop": "Tap DRUMS 1 at the top left. The beat repeats.", "d_bass": "Tap BASS on the left. When it stops blinking, the bass joins in.", "d_keys": "Tap KEYS to add chords. Tap it again to stop just the chords.", "d_pads": "Tap any pad in the middle to play a sound right away.", "d_bank": "Tap BANK B on the right to change the sounds on the pads.", "d_bankB": "Play a melody on the piano pads in the third row.", "d_repeat": "Back in BANK A, hold SHIFT and HAT together for a rapid beat.", "d_mem": "Tap an empty slot like MEM 1. Red flashes mean you’re recording.", "d_record": "Listen to the voices and scratches on the bottom row.", "d_play": "Tap MEM 1 again. Listen as those two bars repeat.", "d_stop": "Tap STOP at the top right. Everything stops at the next bar.", "d_now": "Hold SHIFT and tap a loop on the left to add it immediately.", "d_fx": "Hold SHIFT. A ▲ marks buttons that change function.", "d_low": "Hold BANK A with SHIFT to muffle the sound.", "d_echo": "Keep holding SHIFT and press BANK C to hear an echo.", "d_tape": "Tap TAPE STOP at the bottom right of the pads to slow to a stop.", "d_end": "Your turn! Slide from MENU to pick a song.", "d_song": "Hold MENU at the top right to see all five songs.", "d_flick": "Slide your finger to a song without lifting it. Try 3 NIGHT just below MENU.", "d_release": "Lift your finger to select the song. Tap DRUMS 1 to hear it."}, "ko": {"demoX": "✕ 종료", "demoBtn": "▶ 사용법 영상<small>소리가 나요</small>", "autoBtn": "▶ 자동 연주<small>같이 칠 수 있어요</small>", "autoStop": "■ 자동 연주 멈추기", "next": "⏭ 다음", "rot": "세로 화면일 때", "rotR": "오른쪽 ↻", "rotL": "왼쪽 ↺", "swing": "스윙", "rec": "녹음 (WAV)", "recStart": "● 녹음", "recStop": "■ 멈추고 저장", "quant": "메모리 보정", "icons": "버튼 그림", "show": "표시", "hide": "숨김", "metro": "녹음 중 클릭 (루프가 없을 때)", "lang": "Language", "retempo": "다시 만드는 중…", "apps": "앱 목록으로 이동합니다.\n이 게임을 나가시겠습니까?", "help": [["▲", "SHIFT를 누르는 동안 기능이 바뀌는 버튼에 ▲가 표시돼요"], ["LOOP", "누르기 = 다음 마디 처음에 ON・OFF"], ["SHIFT＋LOOP", "바로 ON・OFF (박자는 어긋나지 않아요)"], ["SHIFT＋패드", "누르고 있는 동안 16분음표로 연타"], ["BANK A〜D", "패드 30개의 소리 묶음을 바꿔요"], ["MEM 1〜4", "누르기 = 녹음 (2마디를 반복하며 겹쳐 녹음) → 다시 누르기 = 재생. 앱을 닫아도 남아요<br>재생 중 누르기 = 다시 겹쳐 녹음 / SHIFT＋누르기 = 음소거・해제 / 길게 누르기 = 지우기"], ["STOP", "다음 마디에서 루프와 메모리를 모두 멈춰요 (SHIFT＋는 바로)"], ["SHIFT＋BANK", "누르고 있는 동안만 이펙트. A = 먹먹하게　B = 가늘게　C = 에코　D = 라디오"], ["녹음 (WAV)", "● 녹음으로 시작 (최대 5분). 녹음 중에는 MENU에 ● REC. MENU를 열고 ■를 누르면 멈추고 저장"], ["스윙", "50 = 똑바로. 클수록 더 통통 튀어요 (MPC의 SWING과 같아요)"], ["자동 연주", "작업하면서 틀어 두는 BGM. 8〜24마디마다 장면이 바뀌어요. 피아노・일렉피아노 멜로디, 먹먹한 소리가 열리는 부분, 에코가 깊은 부분도 있어요. 자동 연주 중에는 MEM 1・2가 곡 바꾸기 (다음 곡・이전 곡), MEM 3・4가 장면 바꾸기 (다음・이전 번호)가 돼요. 곡은 5곡이고 키・템포・드럼이 달라요 (MENU를 누른 채 손가락을 움직이면 고를 수 있어요: 왼쪽 1・왼쪽 아래 2・아래 3・오른쪽 아래 4・오른쪽 5. 직접 연주할 때도 울리는 루프가 다음 마디에 그 곡으로 바뀌어요). 한동안 흐르면 다음 곡으로. MENU에는 「곡-장면」 번호가 표시돼요 (장면은 12 다음이 1). SHIFT＋MENU나 ⏭ 다음으로도 넘어갈 수 있어요. 위에 같이 쳐도 돼요. 연주 중에는 MENU에 「AUTO」가 표시돼요. 멈출 때는 STOP 또는 MENU의 이 버튼"], ["사용법 영상", "이 화면 맨 위의 버튼. 중간에 멈추려면 오른쪽 위의 ✕"], ["MENU", "박자에 맞춰 빛나요 (밝은 것이 1박)"]], "d_intro": "흰 원이 손가락이에요. 소리를 하나씩 더해 볼게요.", "d_loop": "왼쪽 위 DRUMS 1을 누르면 드럼 소리가 반복돼요.", "d_bass": "왼쪽 BASS를 눌러요. 깜빡임이 멈추면 베이스가 들어와요.", "d_keys": "KEYS를 눌러 화음을 더해요. 다시 누르면 화음만 멈춰요.", "d_pads": "가운데 버튼이 패드예요. 두드리면 바로 소리가 나요.", "d_bank": "오른쪽 BANK B를 누르면 가운데 패드의 소리가 바뀌어요.", "d_bankB": "위에서 세 번째 줄의 피아노 패드로 멜로디를 연주해요.", "d_repeat": "BANK A로 돌아와서 SHIFT와 HAT을 함께 꾹 누르면 연타돼요.", "d_mem": "오른쪽의 빈 MEM 1을 눌러요. 빨갛게 깜빡이면 녹음 중이에요.", "d_record": "맨 아래 줄의 목소리와 스크래치 소리를 잘 들어 보세요.", "d_play": "MEM 1을 다시 누르면 방금 연주한 두 마디가 반복돼요.", "d_stop": "오른쪽 위 STOP을 누르면 다음 마디가 시작될 때 모두 멈춰요.", "d_now": "SHIFT를 누른 채 왼쪽 루프를 누르면 바로 소리가 더해져요.", "d_fx": "SHIFT를 누르면 기능이 바뀌는 버튼에 ▲가 표시돼요.", "d_low": "SHIFT와 BANK A를 함께 누르면 소리가 먹먹해져요.", "d_echo": "SHIFT를 누른 채 BANK C를 누르면 메아리처럼 울려요.", "d_tape": "가운데 패드의 오른쪽 아래 TAPE STOP을 누르면 소리가 서서히 멈춰요.", "d_end": "이제 직접 MENU에서 원하는 곡을 골라 보세요.", "d_song": "오른쪽 위 MENU를 길게 누르면 다섯 곡이 나타나요.", "d_flick": "손가락을 떼지 말고 원하는 곡으로 밀어요. 이번엔 바로 아래 3 NIGHT로 가 볼게요.", "d_release": "손을 떼면 곡이 선택돼요. DRUMS 1을 눌러 들어 보세요."}};
 let LANG=(()=>{try{const v=localStorage.getItem('righthand_lang');if(I18N[v])return v}catch(e){}
   for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'])){const k=String(l).toLowerCase().slice(0,2);if(k==='ja'||k==='ko')return k;if(k==='en')return 'en'}return 'en'})();
 const tr=k=>(I18N[LANG]&&I18N[LANG][k]!=null?I18N[LANG][k]:I18N.en[k]);
@@ -396,7 +411,7 @@ async function rend(dur,fn,opt={}){const tail=opt.tail||0;let c;
   const mk=sr=>new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,Math.ceil((dur+tail)*sr),sr);
   try{c=mk(RSR)}catch(e){c=mk(44100)}
   const o=c.createGain(),lp=F(c,'lowpass',10000,.5);o.connect(lp);lp.connect(c.destination);fn(c,o);
-  const b=await c.startRendering();return finish(b,{fold:opt.loop?LOOP_LEN:0,level:opt.level})}
+  const b=await c.startRendering();return finish(b,{fold:opt.loop?dur:0,level:opt.level})}
 
 /* ============================================================
    ループ（2小節・F マイナー：D♭maj9 → Cm11）
@@ -424,20 +439,165 @@ const LOOPS=[
    pat('......x.......x.'+'..........x.....',(t,v)=>conga(c,o,t,v,190));
    pat('.......x..x.....'+'...x.......x....',(t,v)=>conga(c,o,t,v*.8,280));
    pat('....o.......o...'+'....o.......o...',(t,v)=>tamb(c,o,t,v));}},
- {n:'BASS',col:'155 100 255',lv:.75,fn:(c,o)=>{
-   [[0,37,5],[6,44,3],[10,49,3],[14,48,2],[16,36,5],[22,43,3],[26,46,3],[30,48,2]]
-     .forEach(([s,m,l])=>upright(c,o,st(s),mtof(m),s%8?.8:1,l*STEP*.9));}},
- {n:'KEYS',col:'40 210 200',lv:.5,fn:(c,o)=>{
-   [[0,CH1,6,.85],[6,CH1,2,.5],[10,CH1,4,.6],[16,CH2,6,.85],[22,CH2,2,.5],[26,CH2,4,.6]]
-     .forEach(([s,n,l,v])=>epChord(c,o,st(s),n,v,l*STEP));}},
- {n:'PIANO',col:'255 205 60',lv:.42,fn:(c,o)=>{
-   [[2,77,2],[3,75,2],[6,72,3],[10,68,3],[12,70,4],[18,75,2],[20,72,2],[23,70,3],[26,67,3],[28,65,4]]
-     .forEach(([s,m,l])=>piano(c,o,st(s),mtof(m),rr(.5,.75),l*STEP+.4));}},
+ {n:'BASS',col:'155 100 255',lv:.75,reps:4,fn:(c,o)=>{          // 2小節×4。和音は同じで、ベースの弾き方だけ毎回変える
+   [[[0,37,5],[6,44,3],[10,49,3],[14,48,2],[16,36,5],[22,43,3],[26,46,3],[30,48,2]],                       // A：基本
+    [[0,37,3],[3,37,2],[6,44,2],[8,49,3],[12,51,2],[14,49,2],[16,36,3],[19,36,2],[22,43,2],[24,48,3],[28,46,2],[30,44,2]], // B：細かく歩く
+    [[0,37,8],[10,44,2],[12,41,4],[16,36,8],[26,43,2],[28,46,4]],                                         // C：長くのばす
+    [[0,37,2],[2,49,2],[6,37,2],[8,44,4],[13,46,3],[16,36,2],[18,48,2],[22,36,2],[24,43,3],[27,44,2],[30,46,2]]] // D：オクターブで跳ねる
+   .forEach((ph,k)=>ph.forEach(([s,m,l])=>upright(c,o,st(s+32*k),mtof(m),s%8?.8:1,l*STEP*.9)));}},
+ {n:'KEYS',col:'40 210 200',lv:.5,reps:4,fn:(c,o)=>{           // 2小節×4。和音は同じで、刻み方だけ毎回変える
+   [[[0,CH1,6,.85],[6,CH1,2,.5],[10,CH1,4,.6],[16,CH2,6,.85],[22,CH2,2,.5],[26,CH2,4,.6]],                    // A：基本
+    [[2,CH1,2,.6],[6,CH1,2,.55],[10,CH1,2,.6],[14,CH1,2,.5],[18,CH2,2,.6],[22,CH2,2,.55],[26,CH2,2,.6],[30,CH2,2,.5]], // B：裏で刻む
+    [[0,CH1,12,.8],[12,[56,63,68],4,.5],[16,CH2,12,.8],[28,[55,58,67],4,.5]],                                   // C：のばして上だけ動く
+    [[0,CH1,3,.8],[3,CH1,5,.6],[11,CH1,3,.5],[14,CH2,4,.75],[18,CH2,4,.55],[24,CH2,3,.5],[27,CH1,5,.55]]]        // D：前のめり（食って次へ）
+   .forEach((ph,k)=>ph.forEach(([s,n,l,v])=>epChord(c,o,st(s+32*k),n,v,l*STEP)));}},
+ {n:'PIANO',col:'255 205 60',lv:.42,reps:4,fn:(c,o)=>{          // 2小節×4。よくある形のフレーズを4つ順に
+   [[[2,77,2],[3,75,2],[6,72,3],[10,68,3],[12,70,4],[18,75,2],[20,72,2],[23,70,3],[26,67,3],[28,65,4]],    // A：上から下りる
+    [[0,68,3],[3,70,2],[6,72,4],[12,75,2],[14,73,2],[16,72,4],[22,70,2],[24,67,3],[28,70,4]],             // B：上がって答える
+    [[0,72,6],[8,77,4],[12,75,4],[16,70,8],[26,67,2],[28,72,4]],                                          // C：長い音で歌う
+    [[2,72,2],[4,72,2],[6,75,2],[8,72,4],[14,68,2],[18,70,2],[20,70,2],[22,72,2],[24,67,4],[30,65,2]]]     // D：同じ音をくり返す
+   .forEach((ph,k)=>ph.forEach(([s,m,l])=>piano(c,o,st(s+32*k),mtof(m),rr(.5,.75),l*STEP+.4)));}},
  {n:'VOX',col:'255 100 200',lv:.4,fn:(c,o)=>{
    [[0,72,'u',2],[3,72,'a',1],[6,75,'o',3],[10,70,'a',2],[12,68,'u',3],[16,70,'u',2],[19,67,'a',1],[22,70,'o',3],[26,72,'a',2],[28,75,'u',3]]
      .forEach(([s,m,w,l])=>vox(c,o,st(s),mtof(m),w,l*STEP*.85,.8));}},
- {n:'PAD',col:'80 140 255',lv:.3,fn:(c,o)=>{padSyn(c,o,0,[49,53,56,60],BAR*.95,.6);padSyn(c,o,BAR,[48,51,55,58],BAR*.95,.6)}},
+ {n:'PAD',col:'80 140 255',lv:.3,reps:4,fn:(c,o)=>{             // 2小節×4。和音は同じで、重ね方と長さを毎回変える
+   [[[0,[49,53,56,60],1],[1,[48,51,55,58],1]],                                   // A：基本
+    [[0,[56,60,63,65],1],[1,[55,58,63,65],1]],                                   // B：高い所で
+    [[0,[49,56,60,63],.5],[.5,[49,53,60,65],.5],[1,[48,55,58,63],.5],[1.5,[48,51,55,60],.5]], // C：半小節ずつふくらむ
+    [[0,[49,56,63,68],1],[1,[48,53,55,58],.5],[1.5,[48,51,55,58],.5]]]            // D：ひらいた響き → sus から戻る
+   .forEach((ph,k)=>ph.forEach(([b,n,l])=>padSyn(c,o,k*LOOP_LEN+b*BAR,n,BAR*l*.95,.6)));}},
  {n:'VINYL',col:'210 180 140',lv:.3,vinyl:true},
+];
+/* ============================================================
+   曲（手動選択・自動演奏共通）：1曲目は上の LOOPS（F マイナー）。2〜5曲目はキー・和音・テンポ・ドラムが違う。
+   和音は4小節（1小節に1つ）。ループの番号の役目は同じ（0 DRUMS1 … 8 VINYL）。
+   ch＝和音（MIDI）、root＝ベースの根音、pent＝メロディーに使う6音（その曲のペンタトニック）
+   ============================================================ */
+function mkSong(s){const L=LOOPS,P4=s.ch.length;
+  const bass=(c,o)=>{for(let b=0;b<P4;b++){const rh=s.bass.rhy[b%s.bass.rhy.length];
+    for(const [st_,iv,l] of rh){const f=mtof(s.root[b]+iv),t=st(16*b+st_);
+      if(s.bass.inst==='808')e808(c,o,t,f/2,st_%8?.8:1,l*STEP*.9);else upright(c,o,t,f,st_%8?.8:1,l*STEP*.9)}}};
+  const chord=s.chord||epChord;
+  const keys=(c,o)=>{for(let b=0;b<P4;b++)for(const [st_,l,v] of s.keys)chord(c,o,st(16*b+st_),s.ch[b],v,l*STEP)};
+  const pno=(c,o)=>{for(const [st_,d,l] of s.pn)piano(c,o,st(st_),mtof(s.pent[d]),rr(.5,.75),l*STEP+.4)};
+  const vx=(c,o)=>{for(const [st_,d,w,l] of s.vx)vox(c,o,st(st_),mtof(s.pent[d]),w,l*STEP*.85,.8)};
+  const pad=(c,o)=>{for(let b=0;b<P4;b++)padSyn(c,o,b*BAR,s.ch[b].slice(0,4),BAR*.95,.6)};
+  const r=P4/2;                                         // 4小節＝2小節×2
+  return {name:s.name,bpm:s.bpm,pent:s.pent,defs:[
+    {...L[0],fn:s.d1},{...L[1],fn:s.d2},{...L[2],fn:s.perc||L[2].fn},
+    {...L[3],reps:r,fn:bass},{...L[4],reps:r,fn:keys},{...L[5],reps:r,fn:pno},
+    {...L[6],reps:r,fn:vx},{...L[7],reps:r,fn:pad},L[8]]}}
+const SONGS=[{name:'F MINOR',bpm:0,pent:null,defs:LOOPS},
+ /* 2：SUNNY　D → A → Bm → G。ディスコの四つ打ち、裏のオープンハットとオクターブベース */
+ mkSong({name:'SUNNY',bpm:120,
+  ch:[[54,57,62,66],[52,57,61,64],[54,59,62,66],[55,59,62,67]],
+  root:[38,33,35,31],pent:[62,64,66,69,71,74],
+  d1:(c,o)=>{
+    pat('X...X...X...X...'+'X...X...X...X...', (t,v)=>kick(c,o,t,v,{f0:168,f1:54,dec:.32,pd:.035,drive:2.4}));
+    pat('....X.......X...'+'....X.......X...', (t,v)=>clap(c,o,t,v,{f:1600,dec:.18}));
+    pat('o.O.o.O.o.O.o.O.'+'o.O.o.O.o.O.o.Ox', (t,v,k)=>hat(c,o,t,v*.62,{dec:k==='O'?.19:.035,base:52}));
+  },
+  d2:(c,o)=>{
+    pat('X...X...X...X.x.'+'X...X...X..xX...', (t,v)=>kick(c,o,t,v,{f0:185,f1:52,dec:.26,pd:.03}));
+    pat('....X.......X...'+'....X.......X.oo', (t,v)=>snare(c,o,t,v,{tone:225,dec:.13}));
+    pat('..x...X...x...X.'+'..x...X...x...X.', (t,v)=>tamb(c,o,t,v*.54));
+    pat('xoxo'.repeat(8), (t,v)=>hat(c,o,t,v*.35,{dec:.04}));
+  },
+  perc:(c,o)=>{
+    pat('..x.X.x...x.X.x.'+'..x.X.x...x.X.xx', (t,v)=>tamb(c,o,t,v*.55));
+    pat('...x..X....x..X.'+'...x..X...x..xx.', (t,v)=>conga(c,o,t,v,290,.11));
+  },
+  bass:{inst:'up',rhy:[
+    [[0,0,2],[2,12,2],[4,0,2],[6,12,2],[8,0,2],[10,12,2],[12,7,2],[14,12,2]],
+    [[0,0,3],[3,12,1],[4,0,2],[6,12,2],[8,0,2],[10,7,2],[12,12,2],[14,7,2]]]},
+  keys:[[0,2,.82],[3,1,.48],[6,2,.8],[10,2,.7],[14,1,.55]],
+  pn:[[0,2,2],[2,3,2],[4,4,3],[8,3,2],[10,2,2],[14,1,2],
+      [16,1,3],[20,3,2],[22,1,2],[26,3,4],
+      [32,2,2],[34,3,2],[36,4,3],[40,5,3],[44,4,2],
+      [48,4,3],[52,3,2],[54,2,2],[56,0,5]],
+  vx:[[6,3,'a',2],[10,4,'a',2],[22,3,'o',4],[38,4,'a',2],[42,5,'a',2],[54,4,'o',5]]}),
+ /* 3：NIGHT　Dm → B♭ → F → C。デンボウのキックとリム、低い808 */
+ mkSong({name:'NIGHT',bpm:108,
+  ch:[[53,57,62],[53,58,62],[53,57,60],[52,55,60]],
+  root:[50,46,53,48],pent:[62,65,67,69,72,74],
+  d1:(c,o)=>{
+    pat('X...x...X...x...'+'X...x...X...x...', (t,v)=>kick(c,o,t,v,{f0:122,f1:47,dec:.42,pd:.048,drive:3,click:1500}));
+    pat('...X..X....X..X.'+'...X..X....X..X.', (t,v)=>{
+      rim(c,o,t,v,{f:1420});
+      snare(c,o,t,v*.62,{tone:255,dec:.1,hp:2500});
+    });
+    pat('x.ox..x.x.ox..x.'+'x.ox..x.x.ox..xx', (t,v)=>shaker(c,o,t,v*.55,{hp:4400}));
+  },
+  d2:(c,o)=>{
+    pat('X...x..oX...x...'+'X...x...X.x.x...', (t,v)=>kick(c,o,t,v,{f0:136,f1:49,dec:.33,drive:2.8}));
+    pat('...X..x....X..x.'+'...X..x....X..xx', (t,v)=>clap(c,o,t,v,{f:1020,dec:.105}));
+    pat('..x....X..x....X'+'..x....X..x..x..', (t,v)=>conga(c,o,t,v*.75,205,.15));
+    pat('x.x.x.x.'.repeat(4), (t,v)=>hat(c,o,t,v*.38,{base:32}));
+  },
+  perc:(c,o)=>{
+    pat('X.....X.....X...'+'....X...X.......', (t,v)=>clave(c,o,t,v*.46));
+    pat('..x....x..x...x.'+'..x..x.x..x..xxx', (t,v,k,i)=>conga(c,o,t,v,i%2?325:184,.13));
+  },
+  bass:{inst:'808',rhy:[[[0,0,6],[6,7,2],[8,0,5],[14,7,2]],[[0,0,6],[6,0,2],[10,7,3],[14,0,2]]]},
+  chord:organ,keys:[[0,3,.85],[6,1,.6],[11,2,.72]],
+  pn:[[0,3,4],[6,3,2],[8,1,3],[11,0,3],[16,0,4],[22,1,2],[27,0,4],
+      [32,3,4],[38,3,2],[40,4,3],[43,3,3],[48,2,5],[54,4,3],[59,2,3]],
+  vx:[[3,1,'o',3],[6,0,'a',4],[19,1,'o',3],[22,0,'a',4],[35,3,'o',3],[38,1,'a',4],[51,2,'o',3],[54,4,'u',5]]}),
+ /* 4：DRIVE　Em → C → G → D。キックをずらしたブレイクビーツ、細かなスネアとタム回し */
+ mkSong({name:'DRIVE',bpm:138,
+  ch:[[52,55,59,64],[52,55,60,64],[50,55,59,62],[50,54,57,62]],
+  root:[52,48,43,50],pent:[64,67,69,71,74,76],
+  d1:(c,o)=>{
+    pat('X.x...X...X....x'+'X..x..X.X..x..X.', (t,v)=>kick(c,o,t,v,{f0:210,f1:56,dec:.24,pd:.024,drive:3.8,cv:.85}));
+    pat('....X..g.o..X..g'+'....X..o.o..X.ox', (t,v)=>snare(c,o,t,v,{tone:194,dec:.17,hp:960,nv:1.2}));
+    pat('X.x.X.x.X.x.X.xx'+'X.x.X.xxX.x.X.xx', (t,v)=>hat(c,o,t,v*.48,{base:58,dec:.075}));
+  },
+  d2:(c,o)=>{
+    pat('X.....x.X.X....x'+'X.x...X...X.....', (t,v)=>kick(c,o,t,v,{f0:190,f1:51,pd:.032,dec:.29,drive:3}));
+    pat('....X..o....X.o.'+'....X..o....X...', (t,v)=>snare(c,o,t,v,{tone:170,dec:.21,hp:1050}));
+    pat('X.x.X.x.X.x.X.x.'+'X.x.X.x.X.x.....', (t,v)=>ride(c,o,t,v*.42,{dec:.32}));
+    pat('................'+'............Xxxx', (t,v,k,i)=>tom(c,o,t,v,210-(i-28)*38,.2));
+  },
+  perc:(c,o)=>{
+    pat('x.xx..x.x.xx..x.'+'x.xx..x.x.xx.xxx', (t,v)=>shaker(c,o,t,v*.65,{dec:.04}));
+    pat('....X.......X...'+'....X.....x.X..x', (t,v)=>clap(c,o,t,v,{f:2100,dec:.08}));
+  },
+  bass:{inst:'808',rhy:[[[0,0,4],[6,0,2],[8,12,2],[10,0,4],[15,7,1]],[[0,0,3],[3,7,2],[6,0,4],[11,12,2],[14,0,2]]]},
+  keys:[[0,5,.85],[6,2,.62],[10,4,.8]],
+  pn:[[0,0,2],[2,0,2],[6,1,2],[8,3,2],[10,4,4],[16,5,4],[22,4,2],[24,3,2],[26,1,4],
+      [32,1,2],[34,1,2],[38,3,2],[40,4,2],[42,3,4],[48,2,4],[54,4,2],[56,2,4],[62,4,2]],
+  vx:[[0,0,'a',2],[6,1,'a',2],[16,1,'e',3],[26,0,'a',2],[32,1,'a',2],[38,3,'a',2],[48,2,'e',3],[58,4,'a',2]]}),
+ /* 5：CLOUD　C → F → G → C。スカの裏打ちオルガン、跳ねるベースと生ドラム */
+ mkSong({name:'CLOUD',bpm:132,
+  ch:[[55,60,64],[57,60,65],[55,59,62],[55,60,64]],
+  root:[36,41,43,36],pent:[60,62,64,67,69,72],
+  d1:(c,o)=>{
+    pat('X.......X.....x.'+'X.....x.X.......', (t,v)=>kick(c,o,t,v,{f0:115,f1:62,dec:.27,pd:.04,drive:1.4,cv:.23}));
+    pat('....X.......X...'+'....X.......X..o', (t,v)=>{
+      snare(c,o,t,v*.86,{tone:246,hp:1800,dec:.11});
+      rim(c,o,t,v*.66,{f:1820});
+    });
+    pat('o.X.o.X.o.X.o.X.'+'o.X.o.X.o.X.o.X.', (t,v)=>ride(c,o,t,v*.38,{base:95,dec:.24}));
+  },
+  d2:(c,o)=>{
+    pat('....X.......X...'+'....X.......X.x.', (t,v)=>kick(c,o,t,v,{f0:132,f1:58,dec:.31,drive:1.8}));
+    pat('....X.......X...'+'....X..o....X.xx', (t,v)=>rim(c,o,t,v,{f:1060}));
+    pat('..X...X...X...X.'+'..X...X...X...X.', (t,v)=>hat(c,o,t,v*.58,{dec:.14,base:47}));
+    pat('x..x..x.x..x..x.'+'x..x..x.x..x..x.', (t,v)=>shaker(c,o,t,v*.5));
+  },
+  perc:(c,o)=>{
+    pat('X...x...X...x...'+'X...x...X...x.x.', (t,v)=>cowbell(c,o,t,v*.38));
+    pat('..x...x...x...x.'+'..x...x...x...xx', (t,v)=>tamb(c,o,t,v*.65));
+  },
+  bass:{inst:'up',rhy:[
+    [[0,0,3],[4,4,3],[8,7,3],[12,4,2],[14,2,2]],
+    [[0,0,3],[4,4,3],[8,7,3],[12,4,2],[14,1,2]],
+    [[0,0,3],[4,-1,3],[8,-3,3],[12,-5,3]],
+    [[0,0,3],[4,7,3],[8,12,3],[12,7,2],[14,4,2]]]},
+  chord:organ,keys:[[2,1,.8],[6,1,.65],[10,1,.8],[14,1,.65]],
+  pn:[[0,2,2],[4,3,2],[8,5,3],[12,3,2],[16,4,3],[20,4,2],[24,5,3],[28,4,2],
+      [32,3,2],[36,1,2],[40,3,3],[44,1,2],[48,2,3],[52,1,2],[56,0,6]],
+  vx:[[2,3,'o',2],[6,2,'a',2],[18,4,'o',2],[22,5,'a',2],[34,3,'o',2],[38,1,'a',2],[50,2,'o',2],[54,0,'a',4]]}),
 ];
 function vinylBuf(){const sr=RSR,n=Math.round(LOOP_LEN*sr),b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);
   let lp=0,rum=0,clk=0;
@@ -635,7 +795,7 @@ const clockOn=()=>loopSt.some(l=>l.st!=='off')||reps.size>0||MEMS.some(m=>m.st==
 const nextBar=now=>t0+Math.ceil((now-t0)/BAR-1e-6)*BAR;
 function startLoop(l,now_,at){const a=AC,now=a.currentTime;
   if(at!=null)l.startAt=at;else if(!clockOn()){t0=now+.04;l.startAt=t0}else l.startAt=now_?now+.01:nextBar(now+.03);
-  const off=((l.startAt-t0)%LOOP_LEN+LOOP_LEN)%LOOP_LEN;
+  const LL=loopLen(l),off=((l.startAt-t0)%LL+LL)%LL;
   const s=a.createBufferSource(),g=a.createGain();s.buffer=l.buf;s.loop=true;
   g.gain.setValueAtTime(0,l.startAt);g.gain.linearRampToValueAtTime(1,l.startAt+.008);
   s.connect(g);g.connect(MASTER);s.start(l.startAt,off);
@@ -660,7 +820,7 @@ function tapeStop(){if(!live())return;const now=AC.currentTime;
     l.src=null;l.st='off'}
   for(const m of MEMS)if(m.st==='rec'||m.st==='play'){m.st=m.ev.length?'stop':'empty';m.stopAt=0}}
 function hitPad(d,el,when){el=el||elOf(d);if(!el&&d.fx)return;
-  if(d.fx==='tape'){autoEnd();tapeStop();flash(el);return}
+  if(d.fx==='tape'){tapeStop();autoEnd();flash(el);return}
   playBuf(d.buf,d.grp,when);
   if(!el)return;
   const ms=when?Math.max(0,(when-AC.currentTime)*1000):0;if(ms>2)setTimeout(()=>flash(el),ms);else flash(el)}
@@ -708,16 +868,18 @@ function memPress(i){if(!live()||retempoBusy)return;const m=MEMS[i];
     if(m.st==='play'){m.st='rec';m.stopAt=0}else memStart(m,'rec')}
   else if(m.st==='rec')m.st=m.ev.length?'play':'empty'}
 let retempoBusy=false;
-const renderLoop=async l=>{l.buf=l.d.vinyl?vinylBuf():await rend(LOOP_LEN,l.d.fn,{loop:true,tail:2.5,level:l.d.lv})};
-async function applyBpm(b,sw){sw=sw||wantSw||SWING;if(retempoBusy||!(b>=60&&b<=140)||b===BPM&&sw===SWING)return;retempoBusy=true;showBpm(tr('retempo'));
+const loopLen=l=>LOOP_LEN*(l.d.reps||1);          // ループ1周の長さ（BASS・KEYS・PIANO・PAD は 2小節×4。2〜5曲目は和音が4小節）
+const renderLoop=async l=>{l.buf=l.d.vinyl?vinylBuf():await rend(loopLen(l),l.d.fn,{loop:true,tail:2.5,level:l.d.lv})};
+async function applyBpm(b,sw){sw=sw||wantSw||SWING;if(auto&&curSong!==0&&curSong!==auto.base){wantBpm=0;wantSw=0;showBpm();return}if(retempoBusy||!(b>=60&&b<=140)||b===BPM&&sw===SWING)return;retempoBusy=true;showBpm(tr('retempo'));
   const was=loopSt.filter(l=>l.st==='on'||l.st==='queued'||l.st==='stopping'),wasM=MEMS.filter(m=>m.st==='play'||m.st==='rec').map(m=>[m,m.st]);
   if(live()){for(const l of loopSt)if(l.st!=='off')killLoop(l);for(const [m] of wasM){m.st='stop';m.stopAt=0}}
-  reps.clear();SWING=sw;setTimes(b);try{localStorage.setItem('righthand_bpm',String(b));localStorage.setItem('righthand_swing',String(Math.round(sw*100)))}catch(e){}
+  reps.clear();SWING=sw;setTimes(b);songTempos[curSong]=b;try{localStorage.setItem(tempoKey(curSong),String(b));localStorage.setItem('righthand_swing',String(Math.round(sw*100)))}catch(e){}
   const jobs=[...loopSt.map(l=>()=>renderLoop(l)),...BANKS.flat(2).filter(d=>d.tempo).map(d=>async()=>{d.buf=await rend(d.dur,d.fn,{level:d.lv})})];
   let i=0;const w=async()=>{while(i<jobs.length){const j=jobs[i++];try{await j()}catch(e){console.error(e)}}};
   await Promise.all([w(),w(),w(),w()]);
   if(live()&&(was.length||wasM.length)){const T=AC.currentTime+.06;t0=T;
     for(const l of was)startLoop(l,false,T);for(const [m,st] of wasM){m.st=st;m.until=T-.001;m.stopAt=0}}
+  if(auto&&auto.base===curSong)auto.baseBpm=BPM;cachePut(sKey(curSong,BPM),loopSt.map(l=>l.buf));
   retempoBusy=false;showBpm();showSw();if(wantBpm&&wantBpm!==BPM||wantSw&&wantSw!==SWING)applyBpm(wantBpm||BPM,wantSw||SWING)}
 let wantSw=0;
 let wantBpm=0,bpmT=0,taps=[];
@@ -757,7 +919,7 @@ function updShift(){document.body.classList.toggle('shift',shiftOn())}
 const flashT=new WeakMap();
 function flash(el){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');clearTimeout(flashT.get(el));flashT.set(el,setTimeout(()=>el.classList.remove('hit'),80))}
 function shMark(el,t){el.classList.add('shf');if(t){const x=document.createElement('span');x.className='shx';x.textContent=t;el.appendChild(x)}return el}
-const ICONS={"808": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAdElEQVR42rWUQQ6AIBADKeH/X64Xg6LsABE5kQDbaZsgp7WVF++nctuTmN4KzOYRkq6ZMx7UYnwynYHYW5BKHOC5NysIB4BpR73k7rTWtEYKpva39CCI4PHA3R7MPaS4tB6SIYJAwREMIXkmJWGa9VS//xoHJLwVOXw3gFAAAAAASUVORK5CYII=", "bass": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAaklEQVR42sWUUQrAIAxD94b3v3L8GqxoupUV5o+iTWNqKjpqY2x3ryysR2eRwABw+dsYygAF6fG22gcTVgmDbIl/E415kz6GomilVlwA3unK7c1t1pt+kAv+XCVsFM/ms2mQr0tPx1H9ZiYHARcpXWnyjAAAAABJRU5ErkJggg==", "bell": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAWklEQVR42s1TOQ4AIAijxv9/uU4meKIRjQwMpNBygbJnQZwSKLzKQOUrA/tghZgzUIwCwYA30bYH1CLGDOMd8sLi/BKiNcb3kvJprLwFjhgOplTKg1vTH51GAvsrEyJUWeE+AAAAAElFTkSuQmCC", "bongo": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAWUlEQVR42t2TQRKAMAgDNw7//zLeetAU7dgeKvewQIKSsTrYXxAA3DfXZIIvy416gD4hAbWeGh2pEEbJN1wvUHftdla98eDqQ36PhuE+O53ToqFF8dYPfvoEJ1UMQUyJB6kAAAAASUVORK5CYII=", "boom": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAgElEQVR42q1TWw7AIAizxPtfufuagUmJmPmFQsurgqN3THrYBTQzUOX4KQP161wmSuIVAXpObPxwtwCQY4zhvgf0m4az8CFAPiUEZ5pzHlQfoJYWUOzFQt3RzQwCHijUl2aN8DH4SuOwYSW+cgQmGOUu5q7HG2kU2qrEh/4XTSAPYHAYPzRlT4oAAAAASUVORK5CYII=", "brush": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAZ0lEQVR42tWUQQ6AIAwEO/7/z+vBQLoaaowQI4cSwk7pFgKKZ2OLCYBOcwGowN+WdOQh1KOCHtM5DSCqdjXMSsrZXZjk7oGBafISXbdlKXABqtvI/cVRySc9jfUAYwe/8fAxwPJfYwdwFhonyNrKmgAAAABJRU5ErkJggg==", "choir": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAeElEQVR42s1Tyw7AIAizZP//y+xgXOh4BD3JDaihLQgdeyHjugdPWF3C4FtQBsHAOQdTiuEzg50qRKEOrUQj4n/k0hKtTqTPYW2FgSEh+bN1c3HktVuc6c4JFq4hlQ8hyVGklcNrRW8FbGsDHFFCDq320PoP1/zpF6xpHi90HmodAAAAAElFTkSuQmCC", "clap": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAeElEQVR42q2SQQ7AIAgEGf//5+2hTTFKFWK5SdgsO4isVi3sylQTlB0wJs9BsI4in2hjI0igx7UTELi4DB/3le7mFx2i0OQAZ7GqJpgo7apbF+3vQI82m4Hjv8TZ50thZTvO6MAyLtFKLJCmM2iNlelFfGn7G+tbF43yHisdYoukAAAAAElFTkSuQmCC", "clave": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAfUlEQVR42s2UwQ6AMAhDKf//z/Vi4oDC5sXowcTQRyplA+3d4/Yl0LujAtgioeKpB9vujAAaY88XsiWFsFbXn86IkOexYjKjc8D9buRm4Dx3nCQ9yBWwyllz8VEuovQDM9wvH/r0fewuEN9MpiB5+eogMS0f5HkIFfzvErgA7YIlJy9fg4gAAAAASUVORK5CYII=", "conga": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAY0lEQVR42r2SUQoAIQhEe7L3v/LsVyFkLktWXyGo82ZE7d+zdrrhcf9MHfckoQ2GTsGgYVQqbcW5JT97bljj6GbSFqW5zjna4EGZuTYZ+BJU5FKnIErGsvVRxZJkVXLe50/jBVMHETH2KHqRAAAAAElFTkSuQmCC", "cowbell": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAYUlEQVR42s1Tyw4AERBrxf//cl12D6TssCGchOnDTFGYW2myHtmevrKMKcjsBgA93PQQ/wb2DAGUN+MI1rqUAvzVzS+F3YBxqHTe0nfK5dLKDXPIQGjWjULsn2rJEnVdlgqXsBMozgsozQAAAABJRU5ErkJggg==", "crash": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAeklEQVR42s1SOxaAMAwKed7/yjiaf60O2q0pNCQAyt5R+Q+BkcAlnJbAQGG4iYjAEjB0MXAryVLo6Ljgfmj34I6pgsUm1oS7duOBcWC/d3yTpSPsB32KvNMvhx766QAv/dEE9gvlLIlJSKpoygyKFLGXhDJ42DPOfXICctoiJCHl8NIAAAAASUVORK5CYII=", "drums": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAgUlEQVR42s1UQQ7AIAizhP9/ubuYDQoucdlBL0aghQIRHHvHxnEAn/cjBRIhHvBThoxCyz89XigQwjAgEAFAOFlt3kpEeDG3wRI/RQMmLEByl7hoK/oMXXjR8OtqcA/AHmLLahEsrWi2y8a3DLz7rmNknQOXnFKWi1DI8hUCnPcJXEvgKS/kiffuAAAAAElFTkSuQmCC", "dub_echo": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAYElEQVR42t2T0Q5AEQxDVfz/L/c+SGTDtSES4em8dLUWMMydGK4TpEJ5GQxZOcAhq64EB1c7QMz64e2UTI9YMuKMA3USB5pGG5/VNFZTohB3ebMHc74W0MFC4HzeeOBPf9TnHjADldYHAAAAAElFTkSuQmCC", "guiro": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAaUlEQVR42s2UyQ7AIAhEHeP///LroWmsBiqkS+qJRYYHiYqSOzV5v7TJ7w0V6YBjOwW43XaPscBSZD2Dx86RaQtVPb5WG4ke/wvSKRpB4hOkEkdiFEkj3SiQuUzmTL0Y1xxfJJ+oXv81NhNIFj0KS8E8AAAAAElFTkSuQmCC", "hat": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAASUlEQVR42mP8z0AaYGKgkob/DP9pbMOg0/AfiaTUBsb/mCZjUYWugdjoZqTYSaiOY6Sip+nnB6KDlZaepjge/uP3ARVjmnp+AAAlRRQb3RiyyAAAAABJRU5ErkJggg==", "horn": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAZklEQVR42t2TwQ6AIAxDW7P//+V6MOrQLXNGD8qBkFJ4lAGFXpvw4QWCHiAsu/h+1VtHGm7eNom1uSYEVbXTpDLrzTrsBALQkEQVQdcJfPEtmRtzqK5PlhIY2A+qhRbkajsDf/CnZwW1GC5nbc5eAAAAAElFTkSuQmCC", "keys": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAASUlEQVR42mP8z0AaYGIYdBpYGBgYGBiI9Qgjsg2MDIwoNHWdhOwsAs5jJC8e/jP8x7ABIvIfjT8YI46+Gv6jYXTxYeNpxmGQpwF3TxYhgqwJnQAAAABJRU5ErkJggg==", "kick": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAiUlEQVR42q1UQQ7AIAijZP//cndaglCGZvMIrUILgnZ2/BBvl4jFR5GTYA+WpJXABGGlRAJlESnqA/yJUKsEKQyUrLMdrC+gBeODcT6UwRMCVXc+uFwy/tIwlgxUSSwU5Kh3jnaXeElEZRgGhnUf0CgDM0N2mkvVuYuA8Y3BECrt/gSsK/r/r3EDkGQmJ9cdcAsAAAAASUVORK5CYII=", "open_hat": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAASUlEQVR42mP8z0AaYGKgkob/DP9pasN/JJJSGxj/Y5qMRRW6BmLDlpFiJ6E6jpGmETeAGugdrETH9KCKB3Qn/cfvAyomPur5AQC46RQb6Pu+0gAAAABJRU5ErkJggg==", "organ": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAVElEQVR42mP8z0AaYCJRPQMLAwMDAwPEGkacqpDkSbaBTCdhsRqXU+ntJDxOoZ+TSNbASF5a+s/wn+E/iocZoCL/0fiD0dP01fAfDaOLUxIPg0oDAKCUGCGnIesjAAAAAElFTkSuQmCC", "pad": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAARklEQVR42mP8z0AaYGKgtQYWrKIwdzJiSjH+x64URQ12DYR8z4isgdigYiTbBrL8QGQosWA1mxG32Kinh6inGQdfniZZAwD8MiMXSLlKxAAAAABJRU5ErkJggg==", "perc": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAe0lEQVR42r1TQQ6AMAhbG///ZTwY58RSnYnuAiuFQckQbe6wfZ2wDP7WHRIjoUyBwxYoBS2E132Kqvtdooh/VLo+gwp9uTiI+gXKE8Ud5KFhZe3RLGvUtbWs8HSlEnwB2hbwbNPhJqKhyxS2O5XCJ6BbzKiE5I3h2f+wAkWPHS9+0BZhAAAAAElFTkSuQmCC", "piano": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAWElEQVR42t2TwQ7AIAxCy+L///LbbWpUshpP9qaFULCKyNWTxEfpTlVOK4IYwZbkRsIpOO9ae3BKyqbEZqw3ELS7fARfdExuOBYrw6JwyDTuD7T9mx7ud72TGxsaB1v0KAAAAABJRU5ErkJggg==", "rev_cym": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAXUlEQVR42sWSQQqAQAwDncX/f7met1ScIOIel4ZJk1JH9tbwV5ngAXkmw52g1qHsMDsBmxI1WcLtgOGs2WnSA3nT+OL6+jiCjvW+PrrA3jivLe3msLHGPfwsoL4mXEDAESnJVnduAAAAAElFTkSuQmCC", "ride": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAWElEQVR42uWSMQ7AIAwDc/n/n81aikGNEEvJwBDhxIoPRa0y/itQ6OgGPd7dDWicbH69BV/jZttSb467WComrVWQaSllLnFosOrkwAyGIs0tYcGjdtZuSAOIbxYjo26voAAAAABJRU5ErkJggg==", "rim": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAa0lEQVR42s1TQQ6AMAhrDf//Ml7MFMKqZNG4Gxktpd3o6J0NSwDHfOBxY6OgoL3Q2AMVgS4CqJsBgH4nJJFYp3kOECZYdmEwV1pZT6BIIy3tMo0AcC3k3GrxLb0BYPc/1DlM6b+Q9ENb24AdSTkYMqmqs64AAAAASUVORK5CYII=", "riser": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAANUlEQVR42mP8z0AaYGKgtQYWItRAXM1ILycNpKdRvDqo/UCxp3F4dTh6mqBX6ekkxsFXCAAArZEGNVlR3MAAAAAASUVORK5CYII=", "scratch": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAjklEQVR42rVUWw6AMAijxPtfuX6oy3g5ZuJMljjbFSgIyt7STbwcydksipUCBxzuPSUwvdlQwB4cUYEBdIUD+1XzewYgUNRUhEnktCFqTEtEcD+ROinAFTR1oXY61D86XTUVxs43hSKDnMDgx3T2ON3pcnxqb60LmCZvfGjAfWss4T4HrOB2Hlojit//GiclwiolsnbrLwAAAABJRU5ErkJggg==", "shaker": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAdElEQVR42rWUQRLAIAgDCeP/v2xPHbQlEg72ZMfdokSLab3Hm7yNw1wUh1Jh5mMX8O3dCQ72Cac4UfywIHTaSpWqS+gElyrnpHcFytEIBaxCFtmSixf4L8ZRHze+aQFfBQkPQcRfQca/XYJ6p6HiZrj+13gAddYbLp093eMAAAAASUVORK5CYII=", "siren": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAZ0lEQVR42r2ROw6AMAxDbcT9r2wWBtOkAaQ23arkyZ9Q+PcOLAIEbVZ4BUYDBINJA5QgcV0AQDnPQe/5pwOA7nE051MD8iyuk7Skqf+i1tjP9A4qO2q79FlHXKBA9WT4KsOOWveHvgDS7hsgxuOPvQAAAABJRU5ErkJggg==", "snap": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAd0lEQVR42rVU0Q4AIQgC1///MvdoV1q5VU/VQARbFGrLcIkgaDiXFOQUi+sEt5wJSih0OECltU5Mc4BrMo82ybuKTmLdzrGlcHVtdnsL4QvbntIfroxqYeqoKWBV5NprTcO2094jBd7ywPXj28Rsmykwn8OrX+MDAT0dKjK3VcEAAAAASUVORK5CYII=", "snare": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAZElEQVR42s2S0QpAIQhDXfj/v7weAi9esTII6rG5oUdBqb0m1wz0Bi6KTVeXgDTbFFCmlvAH5gVDwnxouI4Rm4yUviLsY0UOTDeguqDyplG9Jf3hZDKR4b54fKeGw6Gf2sODWDu9aBcuOyPI7AAAAABJRU5ErkJggg==", "stab": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAXklEQVR42s2Uyw6AIAwEu8b//+Xh4IVqeQpGjoTpzgaCsLF12G7gfOxcjtqmxEwH1cCXStTq9iVwl4sB34LxDsQA4UFFN42TKWeorJS3cEOEtWZ+/bwXAlqUoP99AgkB9hIrkcSeEwAAAABJRU5ErkJggg==", "stop": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAJElEQVR42mP8z0AaYGIY+hpYkNj4/M84nDw9qmGIamAciVkUAJYJAy+DANIKAAAAAElFTkSuQmCC", "sweep": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAUUlEQVR42uWTMQ4AIAgDPeP/v1wXNxFt4mJ0YdCDYgEV79TyPtCSu/k/yCvgS8LvAReQB8iTpEhYPXzODpizj4hy5cRO644POLPEMsuPG2cDHRukCzarg5KRAAAAAElFTkSuQmCC", "tamb": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAfElEQVR42rVUMRLAIAwCr///Ml16rcYGq2cdMgSjEKIU5lbBpgJBMwWqoilQt1H9bVQLXlnojk8OAHAkGpiJplrmTBRxQ1u9g4qU5HjXeBn1PeKLGuhbWePROKaEGLtEy2Tdh2yW0tz0e3ibpXhuYyrlBoFfX5zxhb//Gif4ByoYs9ZKYgAAAABJRU5ErkJggg==", "tape_stop": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAa0lEQVR42uVTQQ7AIAizxP9/uTtsCRCsY7st82JCobSI4Hh2bHy/YF53xzu8Q29UjB0Ch0rNks50ljImJJn2IAszncRWxnYR02rXEQsACieK3GSaUpCYUus95p1J7eHllJrbiu1qJBR//KIHFtwVPOZ2w0IAAAAASUVORK5CYII=", "timbale": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAWUlEQVR42tWUSw4AEAxEZ8T9rzx2otQ3Ftgyee1Li8LeCfg/EAEAbee8RuBAq8uNxSXzE8566NDXAzIxwz3U2itGY63aIfBkNOQytK7V5c4tVdwH94HvfQIJdD4QNm09TiEAAAAASUVORK5CYII=", "tom": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAANklEQVR42mP8z0AaYGIYdBpY4CxCnmEk0wbG/2Q7CeIoRjTHMSKJD9ZgHdVA46QxaFLrIAxWAPq0CS/5m4YJAAAAAElFTkSuQmCC", "triangle": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAdUlEQVR42sWUUQrAIAxDE/H+V86+JrV2LQoyf0RI89IqUthbDX8VCNopEABejBT7qybYPvSWtMSfQ6hxRi9DG3FEmPPT7QVBq9wTrL+mPgpC6L0SNDnSzSq5OH4/DFugeCqecfyWlMWwjG0CBT/pTH1MuPkJPCXtHy6c/sVTAAAAAElFTkSuQmCC", "vinyl": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAjUlEQVR42q1UWw6AMAwS4v2vjB8uWldas6j7W6EPyoS2tY+L+G03d7Eo5iBUgy2JLRz5lm12ZQrbZk4KYpQWjnFiRLWsSDNgbqkWMlaRq4CrAflNsBi1lGHZGp4AbwtHUBDW7ocpo3ojsjWCGft2q0aO6kVhngFDfXTwZ0vGCHl5fPP/LC/08Yn+/9c4ABb0KCo8pT9oAAAAAElFTkSuQmCC", "vox": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAZUlEQVR42tVUQQ7AIAijxP9/uTst2UjtxqKHecIKoS1EMHonm/kxJHq2xbsOFJEpoLl90YCJS9QKVEEF8CNKjPmWXN7aGvKBOSrJFFxtdBetvCnYsIZyy6Th0hdMWtVjy/Kt+zUOKRYgHs4Tb30AAAAASUVORK5CYII=", "wash": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAUUlEQVR42mP8z0AaYGIYdBpYkNio3mFEU/kfIsKEQzk6/z9MhPE/siQjhnJGdFnG/zABRgzn/sfmQCYohxGL/xix+Yfx/2gojYbSAIUS7fM0AFRXKyPzDyv8AAAAAElFTkSuQmCC", "wood": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAVElEQVR42tVTQQoAIAjbwv9/2S51iBIVCmw3adNNjIocGuoIhneJU0+C+USjBkA1Ou1UzxJzoRnZEn36miEEMeMaRt+fhsR2c22CVgidFvDnPz3QAf1ZCziwF8egAAAAAElFTkSuQmCC", "zap": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAaElEQVR42p2TSRLAQAgCxcr/v0zuUVEyVxs3HDC8lyYfzxippaEqDPi9JegZOOG9QOA/tpRe/ipYcOVDTdD4wH2x6eF7S2KtvOARoB4Vl/MWuHYantNwPhDut0SNdy3BuVZu+FeA3fYX6J4RO2WiRbkAAAAASUVORK5CYII="},
+const ICONS={"808": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAdElEQVR42rWUQQ6AIBADKeH/X64Xg6LsABE5kQDbaZsgp7WVF++nctuTmN4KzOYRkq6ZMx7UYnwynYHYW5BKHOC5NysIB4BpR73k7rTWtEYKpva39CCI4PHA3R7MPaS4tB6SIYJAwREMIXkmJWGa9VS//xoHJLwVOXw3gFAAAAAASUVORK5CYII=", "bass": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAaklEQVR42sWUUQrAIAxD94b3v3L8GqxoupUV5o+iTWNqKjpqY2x3ryysR2eRwABw+dsYygAF6fG22gcTVgmDbIl/E415kz6GomilVlwA3unK7c1t1pt+kAv+XCVsFM/ms2mQr0tPx1H9ZiYHARcpXWnyjAAAAABJRU5ErkJggg==", "bell": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAWklEQVR42s1TOQ4AIAijxv9/uU4meKIRjQwMpNBygbJnQZwSKLzKQOUrA/tghZgzUIwCwYA30bYH1CLGDOMd8sLi/BKiNcb3kvJprLwFjhgOplTKg1vTH51GAvsrEyJUWeE+AAAAAElFTkSuQmCC", "bongo": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAWUlEQVR42t2TQRKAMAgDNw7//zLeetAU7dgeKvewQIKSsTrYXxAA3DfXZIIvy416gD4hAbWeGh2pEEbJN1wvUHftdla98eDqQ36PhuE+O53ToqFF8dYPfvoEJ1UMQUyJB6kAAAAASUVORK5CYII=", "boom": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAgElEQVR42q1TWw7AIAizxPtfufuagUmJmPmFQsurgqN3THrYBTQzUOX4KQP161wmSuIVAXpObPxwtwCQY4zhvgf0m4az8CFAPiUEZ5pzHlQfoJYWUOzFQt3RzQwCHijUl2aN8DH4SuOwYSW+cgQmGOUu5q7HG2kU2qrEh/4XTSAPYHAYPzRlT4oAAAAASUVORK5CYII=", "brush": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAZ0lEQVR42tWUQQ6AIAwEO/7/z+vBQLoaaowQI4cSwk7pFgKKZ2OLCYBOcwGowN+WdOQh1KOCHtM5DSCqdjXMSsrZXZjk7oGBafISXbdlKXABqtvI/cVRySc9jfUAYwe/8fAxwPJfYwdwFhonyNrKmgAAAABJRU5ErkJggg==", "choir": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAeElEQVR42s1Tyw7AIAizZP//y+xgXOh4BD3JDaihLQgdeyHjugdPWF3C4FtQBsHAOQdTiuEzg50qRKEOrUQj4n/k0hKtTqTPYW2FgSEh+bN1c3HktVuc6c4JFq4hlQ8hyVGklcNrRW8FbGsDHFFCDq320PoP1/zpF6xpHi90HmodAAAAAElFTkSuQmCC", "clap": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAeElEQVR42q2SQQ7AIAgEGf//5+2hTTFKFWK5SdgsO4isVi3sylQTlB0wJs9BsI4in2hjI0igx7UTELi4DB/3le7mFx2i0OQAZ7GqJpgo7apbF+3vQI82m4Hjv8TZ50thZTvO6MAyLtFKLJCmM2iNlelFfGn7G+tbF43yHisdYoukAAAAAElFTkSuQmCC", "clave": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAfUlEQVR42s2UwQ6AMAhDKf//z/Vi4oDC5sXowcTQRyplA+3d4/Yl0LujAtgioeKpB9vujAAaY88XsiWFsFbXn86IkOexYjKjc8D9buRm4Dx3nCQ9yBWwyllz8VEuovQDM9wvH/r0fewuEN9MpiB5+eogMS0f5HkIFfzvErgA7YIlJy9fg4gAAAAASUVORK5CYII=", "conga": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAY0lEQVR42r2SUQoAIQhEe7L3v/LsVyFkLktWXyGo82ZE7d+zdrrhcf9MHfckoQ2GTsGgYVQqbcW5JT97bljj6GbSFqW5zjna4EGZuTYZ+BJU5FKnIErGsvVRxZJkVXLe50/jBVMHETH2KHqRAAAAAElFTkSuQmCC", "cowbell": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAYUlEQVR42s1Tyw4AERBrxf//cl12D6TssCGchOnDTFGYW2myHtmevrKMKcjsBgA93PQQ/wb2DAGUN+MI1rqUAvzVzS+F3YBxqHTe0nfK5dLKDXPIQGjWjULsn2rJEnVdlgqXsBMozgsozQAAAABJRU5ErkJggg==", "crash": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAeklEQVR42s1SOxaAMAwKed7/yjiaf60O2q0pNCQAyt5R+Q+BkcAlnJbAQGG4iYjAEjB0MXAryVLo6Ljgfmj34I6pgsUm1oS7duOBcWC/d3yTpSPsB32KvNMvhx766QAv/dEE9gvlLIlJSKpoygyKFLGXhDJ42DPOfXICctoiJCHl8NIAAAAASUVORK5CYII=", "drums": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAgUlEQVR42s1UQQ7AIAizhP9/ubuYDQoucdlBL0aghQIRHHvHxnEAn/cjBRIhHvBThoxCyz89XigQwjAgEAFAOFlt3kpEeDG3wRI/RQMmLEByl7hoK/oMXXjR8OtqcA/AHmLLahEsrWi2y8a3DLz7rmNknQOXnFKWi1DI8hUCnPcJXEvgKS/kiffuAAAAAElFTkSuQmCC", "dub_echo": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAYElEQVR42t2T0Q5AEQxDVfz/L/c+SGTDtSES4em8dLUWMMydGK4TpEJ5GQxZOcAhq64EB1c7QMz64e2UTI9YMuKMA3USB5pGG5/VNFZTohB3ebMHc74W0MFC4HzeeOBPf9TnHjADldYHAAAAAElFTkSuQmCC", "guiro": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAaUlEQVR42s2UyQ7AIAhEHeP///LroWmsBiqkS+qJRYYHiYqSOzV5v7TJ7w0V6YBjOwW43XaPscBSZD2Dx86RaQtVPb5WG4ke/wvSKRpB4hOkEkdiFEkj3SiQuUzmTL0Y1xxfJJ+oXv81NhNIFj0KS8E8AAAAAElFTkSuQmCC", "hat": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAASUlEQVR42mP8z0AaYGKgkob/DP9pbMOg0/AfiaTUBsb/mCZjUYWugdjoZqTYSaiOY6Sip+nnB6KDlZaepjge/uP3ARVjmnp+AAAlRRQb3RiyyAAAAABJRU5ErkJggg==", "horn": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAZklEQVR42t2TwQ6AIAxDW7P//+V6MOrQLXNGD8qBkFJ4lAGFXpvw4QWCHiAsu/h+1VtHGm7eNom1uSYEVbXTpDLrzTrsBALQkEQVQdcJfPEtmRtzqK5PlhIY2A+qhRbkajsDf/CnZwW1GC5nbc5eAAAAAElFTkSuQmCC", "keys": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAASUlEQVR42mP8z0AaYGIYdBpYGBgYGBiI9Qgjsg2MDIwoNHWdhOwsAs5jJC8e/jP8x7ABIvIfjT8YI46+Gv6jYXTxYeNpxmGQpwF3TxYhgqwJnQAAAABJRU5ErkJggg==", "kick": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAiUlEQVR42q1UQQ7AIAijZP//cndaglCGZvMIrUILgnZ2/BBvl4jFR5GTYA+WpJXABGGlRAJlESnqA/yJUKsEKQyUrLMdrC+gBeODcT6UwRMCVXc+uFwy/tIwlgxUSSwU5Kh3jnaXeElEZRgGhnUf0CgDM0N2mkvVuYuA8Y3BECrt/gSsK/r/r3EDkGQmJ9cdcAsAAAAASUVORK5CYII=", "next": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAVklEQVR42uWTOw4AIAhD297/zrj6QZDESR2bPiwQaKg94R3AsHbvacMP3sAsjnSAKKs4a8pDjJpOcveaP9YAubQ47jXV7B7AuIRq9hlgHlA1O8AfT7QBci4SKdYlN1cAAAAASUVORK5CYII=", "open_hat": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAASUlEQVR42mP8z0AaYGKgkob/DP9pasN/JJJSGxj/Y5qMRRW6BmLDlpFiJ6E6jpGmETeAGugdrETH9KCKB3Qn/cfvAyomPur5AQC46RQb6Pu+0gAAAABJRU5ErkJggg==", "organ": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAVElEQVR42mP8z0AaYCJRPQMLAwMDAwPEGkacqpDkSbaBTCdhsRqXU+ntJDxOoZ+TSNbASF5a+s/wn+E/iocZoCL/0fiD0dP01fAfDaOLUxIPg0oDAKCUGCGnIesjAAAAAElFTkSuQmCC", "pad": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAARklEQVR42mP8z0AaYGKgtQYWrKIwdzJiSjH+x64URQ12DYR8z4isgdigYiTbBrL8QGQosWA1mxG32Kinh6inGQdfniZZAwD8MiMXSLlKxAAAAABJRU5ErkJggg==", "perc": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAe0lEQVR42r1TQQ6AMAhbG///ZTwY58RSnYnuAiuFQckQbe6wfZ2wDP7WHRIjoUyBwxYoBS2E132Kqvtdooh/VLo+gwp9uTiI+gXKE8Ud5KFhZe3RLGvUtbWs8HSlEnwB2hbwbNPhJqKhyxS2O5XCJ6BbzKiE5I3h2f+wAkWPHS9+0BZhAAAAAElFTkSuQmCC", "piano": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAWElEQVR42t2TwQ7AIAxCy+L///LbbWpUshpP9qaFULCKyNWTxEfpTlVOK4IYwZbkRsIpOO9ae3BKyqbEZqw3ELS7fARfdExuOBYrw6JwyDTuD7T9mx7ud72TGxsaB1v0KAAAAABJRU5ErkJggg==", "rev_cym": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAXUlEQVR42sWSQQqAQAwDncX/f7met1ScIOIel4ZJk1JH9tbwV5ngAXkmw52g1qHsMDsBmxI1WcLtgOGs2WnSA3nT+OL6+jiCjvW+PrrA3jivLe3msLHGPfwsoL4mXEDAESnJVnduAAAAAElFTkSuQmCC", "ride": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAWElEQVR42uWSMQ7AIAwDc/n/n81aikGNEEvJwBDhxIoPRa0y/itQ6OgGPd7dDWicbH69BV/jZttSb467WComrVWQaSllLnFosOrkwAyGIs0tYcGjdtZuSAOIbxYjo26voAAAAABJRU5ErkJggg==", "rim": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAa0lEQVR42s1TQQ6AMAhrDf//Ml7MFMKqZNG4Gxktpd3o6J0NSwDHfOBxY6OgoL3Q2AMVgS4CqJsBgH4nJJFYp3kOECZYdmEwV1pZT6BIIy3tMo0AcC3k3GrxLb0BYPc/1DlM6b+Q9ENb24AdSTkYMqmqs64AAAAASUVORK5CYII=", "riser": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAANUlEQVR42mP8z0AaYGKgtQYWItRAXM1ILycNpKdRvDqo/UCxp3F4dTh6mqBX6ekkxsFXCAAArZEGNVlR3MAAAAAASUVORK5CYII=", "scratch": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAjklEQVR42rVUWw6AMAijxPtfuX6oy3g5ZuJMljjbFSgIyt7STbwcydksipUCBxzuPSUwvdlQwB4cUYEBdIUD+1XzewYgUNRUhEnktCFqTEtEcD+ROinAFTR1oXY61D86XTUVxs43hSKDnMDgx3T2ON3pcnxqb60LmCZvfGjAfWss4T4HrOB2Hlojit//GiclwiolsnbrLwAAAABJRU5ErkJggg==", "shaker": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAdElEQVR42rWUQRLAIAgDCeP/v2xPHbQlEg72ZMfdokSLab3Hm7yNw1wUh1Jh5mMX8O3dCQ72Cac4UfywIHTaSpWqS+gElyrnpHcFytEIBaxCFtmSixf4L8ZRHze+aQFfBQkPQcRfQca/XYJ6p6HiZrj+13gAddYbLp093eMAAAAASUVORK5CYII=", "siren": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAZ0lEQVR42r2ROw6AMAxDbcT9r2wWBtOkAaQ23arkyZ9Q+PcOLAIEbVZ4BUYDBINJA5QgcV0AQDnPQe/5pwOA7nE051MD8iyuk7Skqf+i1tjP9A4qO2q79FlHXKBA9WT4KsOOWveHvgDS7hsgxuOPvQAAAABJRU5ErkJggg==", "snap": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAd0lEQVR42rVU0Q4AIQgC1///MvdoV1q5VU/VQARbFGrLcIkgaDiXFOQUi+sEt5wJSih0OECltU5Mc4BrMo82ybuKTmLdzrGlcHVtdnsL4QvbntIfroxqYeqoKWBV5NprTcO2094jBd7ywPXj28Rsmykwn8OrX+MDAT0dKjK3VcEAAAAASUVORK5CYII=", "snare": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAZElEQVR42s2S0QpAIQhDXfj/v7weAi9esTII6rG5oUdBqb0m1wz0Bi6KTVeXgDTbFFCmlvAH5gVDwnxouI4Rm4yUviLsY0UOTDeguqDyplG9Jf3hZDKR4b54fKeGw6Gf2sODWDu9aBcuOyPI7AAAAABJRU5ErkJggg==", "stab": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAXklEQVR42s2Uyw6AIAwEu8b//+Xh4IVqeQpGjoTpzgaCsLF12G7gfOxcjtqmxEwH1cCXStTq9iVwl4sB34LxDsQA4UFFN42TKWeorJS3cEOEtWZ+/bwXAlqUoP99AgkB9hIrkcSeEwAAAABJRU5ErkJggg==", "stop": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAJElEQVR42mP8z0AaYGIY+hpYkNj4/M84nDw9qmGIamAciVkUAJYJAy+DANIKAAAAAElFTkSuQmCC", "sweep": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAUUlEQVR42uWTMQ4AIAgDPeP/v1wXNxFt4mJ0YdCDYgEV79TyPtCSu/k/yCvgS8LvAReQB8iTpEhYPXzODpizj4hy5cRO644POLPEMsuPG2cDHRukCzarg5KRAAAAAElFTkSuQmCC", "tamb": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAfElEQVR42rVUMRLAIAwCr///Ml16rcYGq2cdMgSjEKIU5lbBpgJBMwWqoilQt1H9bVQLXlnojk8OAHAkGpiJplrmTBRxQ1u9g4qU5HjXeBn1PeKLGuhbWePROKaEGLtEy2Tdh2yW0tz0e3ibpXhuYyrlBoFfX5zxhb//Gif4ByoYs9ZKYgAAAABJRU5ErkJggg==", "tape_stop": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAa0lEQVR42uVTQQ7AIAizxP9/uTtsCRCsY7st82JCobSI4Hh2bHy/YF53xzu8Q29UjB0Ch0rNks50ljImJJn2IAszncRWxnYR02rXEQsACieK3GSaUpCYUus95p1J7eHllJrbiu1qJBR//KIHFtwVPOZ2w0IAAAAASUVORK5CYII=", "timbale": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAWUlEQVR42tWUSw4AEAxEZ8T9rzx2otQ3Ftgyee1Li8LeCfg/EAEAbee8RuBAq8uNxSXzE8566NDXAzIxwz3U2itGY63aIfBkNOQytK7V5c4tVdwH94HvfQIJdD4QNm09TiEAAAAASUVORK5CYII=", "tom": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAANklEQVR42mP8z0AaYGIYdBpY4CxCnmEk0wbG/2Q7CeIoRjTHMSKJD9ZgHdVA46QxaFLrIAxWAPq0CS/5m4YJAAAAAElFTkSuQmCC", "triangle": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAdUlEQVR42sWUUQrAIAxDE/H+V86+JrV2LQoyf0RI89IqUthbDX8VCNopEABejBT7qybYPvSWtMSfQ6hxRi9DG3FEmPPT7QVBq9wTrL+mPgpC6L0SNDnSzSq5OH4/DFugeCqecfyWlMWwjG0CBT/pTH1MuPkJPCXtHy6c/sVTAAAAAElFTkSuQmCC", "vinyl": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAjUlEQVR42q1UWw6AMAwS4v2vjB8uWldas6j7W6EPyoS2tY+L+G03d7Eo5iBUgy2JLRz5lm12ZQrbZk4KYpQWjnFiRLWsSDNgbqkWMlaRq4CrAflNsBi1lGHZGp4AbwtHUBDW7ocpo3ojsjWCGft2q0aO6kVhngFDfXTwZ0vGCHl5fPP/LC/08Yn+/9c4ABb0KCo8pT9oAAAAAElFTkSuQmCC", "vox": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAZUlEQVR42tVUQQ7AIAijxP9/uTst2UjtxqKHecIKoS1EMHonm/kxJHq2xbsOFJEpoLl90YCJS9QKVEEF8CNKjPmWXN7aGvKBOSrJFFxtdBetvCnYsIZyy6Th0hdMWtVjy/Kt+zUOKRYgHs4Tb30AAAAASUVORK5CYII=", "wash": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAUUlEQVR42mP8z0AaYGIYdBpYkNio3mFEU/kfIsKEQzk6/z9MhPE/siQjhnJGdFnG/zABRgzn/sfmQCYohxGL/xix+Yfx/2gojYbSAIUS7fM0AFRXKyPzDyv8AAAAAElFTkSuQmCC", "wood": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAVElEQVR42tVTQQoAIAjbwv9/2S51iBIVCmw3adNNjIocGuoIhneJU0+C+USjBkA1Ou1UzxJzoRnZEn36miEEMeMaRt+fhsR2c22CVgidFvDnPz3QAf1ZCziwF8egAAAAAElFTkSuQmCC", "zap": "iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAQAAABKfvVzAAAAaElEQVR42p2TSRLAQAgCxcr/v0zuUVEyVxs3HDC8lyYfzxippaEqDPi9JegZOOG9QOA/tpRe/ipYcOVDTdD4wH2x6eF7S2KtvOARoB4Vl/MWuHYantNwPhDut0SNdy3BuVZu+FeA3fYX6J4RO2WiRbkAAAAASUVORK5CYII="},
   IC_RULES=[["TAPE STOP", "tape_stop"], ["OPEN HAT", "open_hat"], ["REV CYM", "rev_cym"], ["DUB ECHO", "dub_echo"], ["COW BELL", "cowbell"], ["RIDE BELL", "bell"], ["SIDE STICK", "rim"], ["GHOST", "snare"], ["KICK", "kick"], ["SNARE", "snare"], ["CLAP", "clap"], ["HAT", "hat"], ["SNAP", "snap"], ["SHAKER", "shaker"], ["CONGA", "conga"], ["BONGO", "bongo"], ["TOM", "tom"], ["RIM", "rim"], ["RIDE", "ride"], ["CRASH", "crash"], ["TAMB", "tamb"], ["WOOD", "wood"], ["BRUSH", "brush"], ["TRIANGLE", "triangle"], ["TIMBALE", "timbale"], ["CLAVE", "clave"], ["GUIRO", "guiro"], ["BASS", "bass"], ["808", "808"], ["PIANO", "piano"], ["EP ", "keys"], ["KEYS", "keys"], ["ORGAN", "organ"], ["PAD", "pad"], ["CHOIR", "choir"], ["VOX", "vox"], ["AH", "vox"], ["HEY", "vox"], ["YEAH", "vox"], ["WOO", "vox"], ["OOH", "vox"], ["SCRATCH", "scratch"], ["RISER", "riser"], ["STAB", "stab"], ["BOOM", "boom"], ["BELL", "bell"], ["ZAP", "zap"], ["SIREN", "siren"], ["WASH", "wash"], ["HORN", "horn"], ["SWEEP", "sweep"], ["DRUMS", "drums"], ["PERC", "perc"], ["VINYL", "vinyl"], ["STOP", "stop"]];
 function setIc(el,name,grp){const n=name.replace(/\n/g,' ')+' ',r=grp==='chord'?[0,'keys']:IC_RULES.find(([k])=>n.startsWith(k)||n.includes(' '+k)),ic=el.querySelector('.ic');
   ic.style.display=r?'':'none';if(r)el.style.setProperty('--ic','url(data:image/png;base64,'+ICONS[r[1]]+')')}
@@ -786,7 +948,7 @@ const menuEl=ctl('MENU','159 208 255',' '),stopEl=ctl('STOP','235 235 235');menu
 const bankEls=[],memEls=[];
 for(let i=0;i<4;i++){{const e=ctl('BANK\n'+'ABCD'[i],BANK_COL[i],['LOW','HIGH','ECHO','RADIO'][i]);e.classList.add('bank','shf');bankEls.push(e)}
   const el=ctl('MEM '+(i+1),'170 170 180',' ');el.classList.add('mem');shMark(el,'MUTE');memEls.push(el);
-  press(el,()=>{memPress(i);const tm=setTimeout(()=>{memClear(i);flash(el)},650);return()=>clearTimeout(tm)})}
+  press(el,()=>{if(auto){[()=>autoSong(1),()=>autoSong(-1),autoNext,autoPrev][i]();flash(el);return}memPress(i);const tm=setTimeout(()=>{memClear(i);flash(el)},650);return()=>clearTimeout(tm)})}
 function fitLabels(){document.querySelectorAll('.pad .lb').forEach(l=>{l.classList.remove('fit');if(l.scrollWidth>l.clientWidth+1)l.classList.add('fit')})}
 function labelPads(){for(const p of padEls){const d=BANKS[bank][p.r][p.c];p.el.style.setProperty('--c',d.col);p.el.querySelector('.lb').textContent=d.n;setIc(p.el,d.n,d.grp);
     p.el.classList.toggle('shf',!d.fx)}
@@ -795,7 +957,36 @@ function labelPads(){for(const p of padEls){const d=BANKS[bank][p.r][p.c];p.el.s
 labelPads();
 bankEls.forEach((e,i)=>press(e,()=>{if(shiftOn()&&live()){fxOn(i);e.classList.add('fx');return()=>{fxOff(i);e.classList.remove('fx')}}bank=i;labelPads()}));
 press(stopEl,()=>{autoEnd();stopAll(shiftOn());flash(stopEl)});
-press(menuEl,()=>{if(shiftOn()&&auto){autoNext();return}openMenu(true)});
+/* MENU：タップで MENU を開く。押したまま指を動かすと、まわりに曲の番号（1 M 5 / 2 3 4）が出て、離した向きの曲になる */
+const songPop=document.createElement('div');songPop.id='songpop';cg.appendChild(songPop);
+const POP=[[0,-1,0],[1,-1,1],[2,0,1],[3,1,1],[4,1,0]];             // [曲, 横, 縦]（MENU から何マス）
+const SONG_LOOK=[['DUSK','190 150 255'],['SUNNY','255 200 70'],['NIGHT','90 140 255'],['DRIVE','255 95 80'],['CLOUD','150 225 240']];   // 曲のイメージの1語と色
+const popEls=POP.map(([n])=>{const e=document.createElement('div');e.className='sb';e.style.setProperty('--c',SONG_LOOK[n][1]);
+  e.innerHTML='<b>'+(n+1)+'</b><i>'+SONG_LOOK[n][0]+'</i>';songPop.appendChild(e);return e});
+let pop=null;
+function popShow(on){songPop.classList.toggle('on',on);if(!on)return;
+  const dx=stopEl.offsetLeft-menuEl.offsetLeft,dy=bankEls[0].offsetTop-menuEl.offsetTop;
+  POP.forEach(([n,x,y],i)=>{const e=popEls[i];e.style.left=(menuEl.offsetLeft+x*dx)+'px';e.style.top=(menuEl.offsetTop+y*dy)+'px';e.classList.toggle('cur',n===curSong)})}
+function popAim(e,p){const sx=e.clientX-p.x,sy=e.clientY-p.y,port=document.body.classList.contains('port');
+  const ax=port?(rotDir===1?sy:-sy):sx,ay=port?(rotDir===1?-sx:sx):sy,d=Math.hypot(ax,ay);
+  let n=-1;if(d>=p.min){const g=Math.atan2(ay,ax)*180/Math.PI;
+    n=g>-30&&g<22.5?4:g>=22.5&&g<67.5?3:g>=67.5&&g<112.5?2:g>=112.5&&g<157.5?1:g>=157.5||g<=-150?0:-1}
+  const hit=document.elementFromPoint(e.clientX,e.clientY);const k=popEls.indexOf(hit);if(k>=0)n=POP[k][0];
+  return {n,d}}
+menuEl.addEventListener('pointerdown',e=>{e.preventDefault();if(!ready)return;audioCheck();
+  if(shiftOn()&&auto){autoNext();return}
+  if(pop)return;pop={id:e.pointerId,x:e.clientX,y:e.clientY,n:-1,moved:false,min:Math.max(14,menuEl.offsetWidth*.3),
+    tm:setTimeout(()=>{if(pop)popShow(true)},260)};
+  try{menuEl.setPointerCapture(e.pointerId)}catch(_){}});
+menuEl.addEventListener('pointermove',e=>{if(!pop||e.pointerId!==pop.id)return;const r=popAim(e,pop);
+  if(r.d>10&&!pop.moved){pop.moved=true;popShow(true)}
+  pop.n=r.n;popEls.forEach((el,i)=>el.classList.toggle('hot',POP[i][0]===r.n))});
+const popEnd=(e,cancel)=>{if(!pop||e.pointerId!==pop.id)return;const p=pop;pop=null;clearTimeout(p.tm);
+  popShow(false);popEls.forEach(el=>el.classList.remove('hot'));if(cancel)return;
+  const r=popAim(e,p);
+  if(r.n>=0)pickSong(r.n);else if(!p.moved||r.d<p.min)openMenu(true)};
+menuEl.addEventListener('pointerup',e=>popEnd(e,false));
+menuEl.addEventListener('pointercancel',e=>popEnd(e,true));
 /* MENU：使い方・音量・縦画面のときの回す向き */
 function openMenu(o){$('menu').classList.toggle('open',o)}
 $('mclose').addEventListener('click',()=>openMenu(false));
@@ -872,7 +1063,7 @@ const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function showRec(){const on=!!REC,t=on?REC.frames/REC.sr:0;document.body.classList.toggle('rec',on);
   $('recBtn').textContent=on?tr('recStop'):tr('recStart');$('recBtn').classList.toggle('recon',on);$('recTime').textContent=on?mmss(t):'';updMenuSub()}
 function updMenuSub(){const sub=menuEl.querySelector('.sub');
-  const t=REC?'● REC '+mmss(REC.frames/REC.sr):auto?'AUTO '+(auto.key?SECS[auto.key].name:''):'';if(sub.textContent!==t)sub.textContent=t}
+  const t=REC?'● REC '+mmss(REC.frames/REC.sr):songLoad>=0?'♪ '+(songLoad+1)+'…':auto&&auto.key?(curSong+1)+'-'+(Object.keys(SECS).indexOf(auto.key)+1)+'\n'+SECS[auto.key].name:auto?'AUTO':curSong?'SONG '+(curSong+1):'';if(sub.textContent!==t)sub.textContent=t}
 $('recBtn').addEventListener('click',()=>{if(REC)recStop();else{recStart();openMenu(false)}});
 window.addEventListener('keydown',e=>{if(e.key==='Shift'){keyShift=true;updShift()}});
 window.addEventListener('keyup',e=>{if(e.key==='Shift'){keyShift=false;updShift()}});
@@ -904,13 +1095,13 @@ function frame(){requestAnimationFrame(frame);if(!AC)return;
   const ph=on?((now-t0)%LOOP_LEN)/LOOP_LEN:0;
   loopSt.forEach((l,i)=>{const el=loopEls[i];
     el.classList.toggle('queued',l.st==='queued');el.classList.toggle('on',l.st==='on');el.classList.toggle('stopping',l.st==='stopping');
-    if(l.st==='on'||l.st==='stopping')el.style.setProperty('--p',ph.toFixed(3))});
+    if(l.st==='on'||l.st==='stopping')el.style.setProperty('--p',(l.d.reps?((now-t0)%loopLen(l))/loopLen(l):ph).toFixed(3))});
   MEMS.forEach((m,i)=>{const el=memEls[i],sub=el.querySelector('.sub');
-    const col=m.st==='rec'?'255 60 60':m.st==='empty'?'170 170 180':'120 230 120';
+    const am=!!auto,col=am?'159 208 255':m.st==='rec'?'255 60 60':m.st==='empty'?'170 170 180':'120 230 120';
     if(el._col!==col){el.style.setProperty('--c',col);el._col=col}
-    el.classList.toggle('rec',m.st==='rec');el.classList.toggle('on',m.st==='play');el.classList.toggle('stopping',!!m.stopAt);
-    const t=m.st==='rec'?'● REC':m.st==='play'?'▶ '+m.ev.length:m.st==='stop'?'■ '+m.ev.length:'';if(sub.textContent!==t)sub.textContent=t;
-    if(m.st==='rec'||m.st==='play')el.style.setProperty('--p',ph.toFixed(3))})}
+    el.classList.toggle('rec',!am&&m.st==='rec');el.classList.toggle('on',!am&&m.st==='play');el.classList.toggle('stopping',!am&&!!m.stopAt);
+    const t=am?'':m.st==='rec'?'● REC':m.st==='play'?'▶ '+m.ev.length:m.st==='stop'?'■ '+m.ev.length:'';if(sub.textContent!==t)sub.textContent=t;
+    if(!am&&(m.st==='rec'||m.st==='play'))el.style.setProperty('--p',ph.toFixed(3))})}
 requestAnimationFrame(frame);
 
 /* ============================================================
@@ -922,88 +1113,193 @@ const capEl=$('cap'),f1=$('finger'),f2=$('finger2');
 function dw(ms){return new Promise((res,rej)=>{const t=setTimeout(()=>{(!demo||demo.stop)?rej(DEMO_STOP):res()},ms);if(demo)demo.timers.push(t)})}
 const untilTime=t=>dw(Math.max(0,(t-AC.currentTime)*1000));
 const toNextBar=()=>untilTime(nextBar(AC.currentTime+.05));
-const toNextBeat=()=>untilTime(t0+Math.ceil((AC.currentTime+.05-t0)/BEAT)*BEAT);
-function say(t){capEl.textContent=t;capEl.classList.add('show')}
-/* 字幕は、指が触る場所と重ならない側（上か下）に出す */
-function place(f,el){f.style.left=(el.offsetLeft+el.offsetWidth/2)+'px';f.style.top=(el.offsetTop+el.offsetHeight/2)+'px';f.classList.add('show');
-  capEl.classList.toggle('top',el.offsetTop+el.offsetHeight/2>$('app').clientHeight/2)}
-async function move(el,f=f1){place(f,el);await dw(380)}
+// 下段を叩くときは字幕を上へ移す。
+let capT=0,capMin=0;
+async function say(key,upper=false){
+  const remaining=capMin-(performance.now()-capT);
+  if(remaining>0)await dw(remaining);
+  const text=tr('d_'+key);
+  capEl.textContent=text;
+  capEl.classList.toggle('upper',upper);
+  $('demoX').classList.toggle('lower',['stop','song','flick','release','end'].includes(key));
+  capEl.classList.add('show');
+  capT=performance.now();
+  capMin=1700+[...text].reduce((n,ch)=>n+(ch.charCodeAt(0)>255?2:1),0)*47;
+}
+function place(f,el){
+  let x=el.offsetWidth/2,y=el.offsetHeight/2;
+  for(let node=el;node&&node!==$('app');node=node.offsetParent){
+    x+=node.offsetLeft;
+    y+=node.offsetTop;
+  }
+  f.style.left=x+'px';
+  f.style.top=y+'px';
+  f.classList.add('show');
+}
+async function move(el,f=f1){place(f,el);await dw(560)}
 function fpress(f=f1){f.classList.add('down');setTimeout(()=>f.classList.remove('down'),140)}
 async function tap(el,fn,f=f1){await move(el,f);fpress(f);fn();flash(el)}
 const padAt=(r,c)=>padEls[r*6+c].el,dAt=(r,c)=>BANKS[bank][r][c];
 function hitAt(r,c){const d=dAt(r,c);hitPad(d,padAt(r,c));recHit(d,AC.currentTime)}
 
 async function demoScript(){
-  say(tr('d_intro'));await dw(3000);
-  /* ループ */
-  say(tr('d_loop'));await dw(1500);
+  await say('intro');
+  place(f1,loopEls[0]);
+  await say('loop');
+  await dw(900);
   await tap(loopEls[0],()=>toggleLoop(loopSt[0]));
-  say(tr('d_wait'));await toNextBar();await dw(BAR*1000*.6);
-  say(tr('d_bass'));await tap(loopEls[3],()=>toggleLoop(loopSt[3]));await toNextBar();await dw(BAR*1000*.5);
-  say(tr('d_keys'));await tap(loopEls[4],()=>toggleLoop(loopSt[4]));await toNextBar();await dw(BAR*1000*.9);
-  /* パッド */
-  say(tr('d_pads'));
-  for(const [r,c] of [[2,0],[4,0],[2,1],[4,1]]){await toNextBeat();await dw(BEAT*1000-420);await tap(padAt(r,c),()=>hitAt(r,c));await dw(BEAT*1000*.6)}
-  await dw(600);
-  /* BANK */
-  say(tr('d_bank'));await dw(1200);
-  await tap(bankEls[1],()=>{bank=1;labelPads()});await dw(500);
-  say(tr('d_bankB'));
-  for(const c of [3,4,2,0]){await toNextBeat();await tap(padAt(2,c),()=>hitAt(2,c));}
-  await dw(BEAT*1000);await tap(bankEls[0],()=>{bank=0;labelPads()});await dw(700);
-  /* ノートリピート */
-  say(tr('d_repeat'));await dw(1200);
-  await move(shiftEl,f2);fpress(f2);f2.classList.add('down');shiftPtr.add('demo');updShift();
-  await move(padAt(0,4));f1.classList.add('down');startRepeat('demo',dAt(0,4),padAt(0,4));
-  await dw(BAR*1000*1.1);reps.delete('demo');f1.classList.remove('down');
-  shiftPtr.delete('demo');updShift();f2.classList.remove('down','show');await dw(800);
-  /* メモリー */
-  say(tr('d_mem'));await dw(1500);
-  memClear(0);await tap(memEls[0],()=>memPress(0));await dw(600);
-  say(tr('d_quant'));
-  await toNextBar();const k0=Math.round((AC.currentTime-t0)/STEP);
-  for(const [st,r,c,j] of [[0,4,0,.035],[6,4,1,-.03],[10,4,2,.03],[16,4,0,-.025],[22,4,1,.04],[26,4,3,-.03],[29,4,3,.02]]){
-    const t=gridT(k0+st)+j;await untilTime(t-.38);await move(padAt(r,c));await untilTime(t);fpress();hitAt(r,c)}
-  await toNextBar();
-  say(tr('d_play'));await tap(memEls[0],()=>memPress(0));
-  await dw(LOOP_LEN*1000*1.05);
-  /* STOP・SHIFT＋ループ・TAPE STOP */
-  say(tr('d_stop'));await dw(900);
-  await tap(stopEl,()=>stopAll(false));await toNextBar();await dw(1200);
-  say(tr('d_now'));await dw(800);
-  await move(shiftEl,f2);f2.classList.add('down');shiftPtr.add('demo');updShift();
-  await tap(loopEls[1],()=>toggleLoop(loopSt[1],true));await dw(350);
-  await tap(loopEls[4],()=>toggleLoop(loopSt[4],true));await dw(350);
-  await tap(loopEls[6],()=>toggleLoop(loopSt[6],true));
-  shiftPtr.delete('demo');updShift();f2.classList.remove('down','show');await dw(BAR*1000*1.2);
-  /* SHIFT＋BANK のエフェクト */
-  say(tr('d_fx'));await move(shiftEl,f2);fpress(f2);f2.classList.add('down');shiftPtr.add('demo');updShift();await dw(1200);
-  await move(bankEls[0]);fpress();f1.classList.add('down');fxOn(0);bankEls[0].classList.add('fx');await dw(BAR*1000*1.3);
-  fxOff(0);bankEls[0].classList.remove('fx');f1.classList.remove('down');await dw(500);
-  say(tr('d_echo'));await move(bankEls[2]);fpress();f1.classList.add('down');fxOn(2);bankEls[2].classList.add('fx');await dw(BAR*1000*1.1);
-  fxOff(2);bankEls[2].classList.remove('fx');f1.classList.remove('down');
-  shiftPtr.delete('demo');updShift();f2.classList.remove('down','show');await dw(BAR*1000*.8);
-  say(tr('d_tape'));await dw(900);
-  await tap(padAt(4,5),()=>tapeStop());await dw(1800);
-  say(tr('d_end'));await move(menuEl);await dw(4200)}
 
-async function runDemo(){if(demo||!ready)return;audioCheck();if(!live())return;autoEnd();
-  demo={stop:false,timers:[],snap:MEMS.map(m=>m.ev.slice()),bank};
-  stopAll(true);document.body.classList.add('demo');
+  await say('bass');
+  await toNextBar();
+  await tap(loopEls[3],()=>toggleLoop(loopSt[3]));
+  await toNextBar();
+  await dw(BEAT*1000);
+  await say('keys');
+  await dw(900);
+  await tap(loopEls[4],()=>toggleLoop(loopSt[4]));
+  await toNextBar();
+  await dw(BAR*800);
+
+  await say('pads',true);
+  await playDemoPads([[2,0],[4,0],[2,1],[4,1]]);
+  await say('bank');
+  await dw(900);
+  await tap(bankEls[1],()=>{bank=1;labelPads()});
+  await say('bankB');
+  await playDemoPads([[2,3],[2,4],[2,2],[2,0]]);
+  await dw(BEAT*1000);
+
+  await say('repeat');
+  await tap(bankEls[0],()=>{bank=0;labelPads()});
+  await holdShift();
+  await move(padAt(0,4));
+  f1.classList.add('down');
+  startRepeat('demo',dAt(0,4),padAt(0,4));
+  await dw(BAR*1100);
+  reps.delete('demo');
+  f1.classList.remove('down');
+  releaseShift();
+
+  await say('mem');
+  memClear(0);
+  await dw(1100);
+  await tap(memEls[0],()=>memPress(0));
+  await say('record',true);
+  await playDemoPads([[4,0],[4,1],[4,2],[4,2]]);
+  await say('play',true);
+  await tap(memEls[0],()=>memPress(0));
+  f1.classList.remove('show');
+  await dw(LOOP_LEN*1000);
+
+  await say('stop');
+  await dw(900);
+  await tap(stopEl,()=>stopAll(false));
+  await toNextBar();
+  await dw(900);
+  await say('now');
+  await holdShift();
+  for(const i of [1,4,6]){
+    await tap(loopEls[i],()=>toggleLoop(loopSt[i],true));
+    await dw(500);
+  }
+  releaseShift();
+  await dw(900);
+
+  await say('fx');
+  await holdShift();
+  for(const [i,key] of [[0,'low'],[2,'echo']]){
+    await say(key);
+    await move(bankEls[i]);
+    f1.classList.add('down');
+    fxOn(i);
+    bankEls[i].classList.add('fx');
+    await dw(BAR*1100);
+    fxOff(i);
+    bankEls[i].classList.remove('fx');
+    f1.classList.remove('down');
+    await dw(700);
+  }
+  releaseShift();
+  await say('tape',true);
+  await dw(1100);
+  await tap(padAt(4,5),()=>tapeStop());
+  await dw(1800);
+  await say('song');
+  await move(menuEl);
+  f1.classList.add('down');
+  await dw(260);
+  popShow(true);
+  await say('flick');
+  await dw(900);
+  const night=2;
+  await move(popEls[night]);
+  popEls[night].classList.add('hot');
+  await say('release');
+  await dw(650);
+  f1.classList.remove('down');
+  popEls[night].classList.remove('hot');
+  popShow(false);
+  const session=demo;
+  const buffers=await renderSong(night,songBpm(night));
+  if(demo!==session)throw DEMO_STOP;
+  setSongBuffers(night,buffers);
+  flash(menuEl);
+  await dw(900);
+  await tap(loopEls[0],()=>toggleLoop(loopSt[0]));
+  await dw(BAR*1000);
+  await say('end');
+  await move(menuEl);
+  await dw(capMin);
+}
+
+async function holdShift(){
+  await move(shiftEl,f2);
+  f2.classList.add('down');
+  shiftPtr.add('demo');
+  updShift();
+}
+function releaseShift(){
+  shiftPtr.delete('demo');
+  updShift();
+  f2.classList.remove('down','show');
+}
+
+// 指が移動し終わってから拍に合わせて叩く。速いテンポでも移動時間を確保する。
+async function playDemoPads(notes){
+  const first=nextBar(AC.currentTime+.6);
+  for(const [i,[r,c]] of notes.entries()){
+    const when=first+i*2*BEAT;
+    await untilTime(when-.56);
+    place(f1,padAt(r,c));
+    await untilTime(when);
+    fpress();
+    hitAt(r,c);
+  }
+}
+
+async function runDemo(){if(demo||!ready||songLoad>=0)return;audioCheck();if(!live())return;autoEnd();
+  const song=curSong,buffers=loopSt.map(l=>l.buf);
+  if(curSong){stopAll(true);await pickSong(0);if(curSong||demo)return}
+  capT=0;capMin=0;demo={stop:false,timers:[],snap:MEMS.map(m=>m.ev.slice()),bank,song,buffers};
+  const session=demo;
+  stopAll(true);bank=0;labelPads();document.body.classList.add('demo');
   try{await demoScript()}catch(e){if(e!==DEMO_STOP)console.error(e)}
-  endDemo()}
+  if(demo===session)endDemo()}
 function endDemo(){if(!demo)return;const d=demo;d.stop=true;d.timers.forEach(clearTimeout);demo=null;
   reps.delete('demo');shiftPtr.delete('demo');updShift();
   for(const i of [0,2])if(bankEls[i].classList.contains('fx')){fxOff(i);bankEls[i].classList.remove('fx')}
   if(live())stopAll(true);
   MEMS.forEach((m,i)=>{m.ev=d.snap[i];m.st=m.ev.length?'stop':'empty';m.stopAt=0});memSave();   // メモリーは始める前に戻す
+  popShow(false);
+  popEls.forEach(el=>el.classList.remove('hot'));
+  setSongBuffers(d.song,d.buffers);
   bank=d.bank;labelPads();
   capEl.classList.remove('show');f1.classList.remove('show','down');f2.classList.remove('show','down');document.body.classList.remove('demo')}
 $('demoX').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();endDemo()});
 $('demoBtn').addEventListener('click',()=>{openMenu(false);runDemo()});
 /* ============================================================
    自動演奏（AUTO）：作業中に流す BGM。8〜24小節ごとに場面（SECS）が変わり、ループを入れ替える。
-   場面によってピアノ・エレピのメロディー、フィルターが開く、エコーが深い、などがある。SHIFT＋MENU で次の場面へ
+   場面によってピアノ・エレピのメロディー、フィルターが開く、エコーが深い、などがある。MEM1・2 で次・前の曲、MEM3（NEXT）か SHIFT＋MENU で番号が1つ先の場面へ、MEM4（PREV）で1つ前の場面へ（12 と 1 はつながっている）
    ============================================================ */
 const padBy=n=>BANKS.flat(2).find(d=>d.n===n);
 const DRUMS=[0,1];
@@ -1022,6 +1318,8 @@ const SECS={                                          // ループ番号：0 DRU
   ep:{name:'EP',loops:[8,1,3,4],len:[16],mel:'EP',next:['beat','float','layer']},
   dub:{name:'DUB',loops:[8,0,3,7],len:[8,16],echo:.3,next:['beat','float']},
   float:{name:'FLOAT',loops:[8,7,5],len:[8,16],lp:2800,mel:'EP',sparse:true,next:['rise','warm','piano']}};
+// 2〜5曲目は冒頭からリズム隊を出し、2つ目のドラムに切り替えて展開する。
+const danceOpening={intro:[0,3,4],warm:[0,2,3,5],rise:[1,3,4,7]};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const rare=p=>Math.random()<p;
 let auto=null;
@@ -1039,6 +1337,104 @@ function autoTone(sc,T,len){if(!FX)return;const f=FX.lp.frequency,cur=Math.max(3
   const e=sc.echo||0;FX.dly.delayTime.setValueAtTime(BEAT*.75,T);FX.send.gain.setTargetAtTime(e,T,BAR*.5);FXB.send=e}
 function autoToneOff(){if(!FX)return;const t=AC.currentTime,f=FX.lp.frequency;f.cancelScheduledValues(t);f.setValueAtTime(Math.max(30,f.value),t);
   f.exponentialRampToValueAtTime(20000,t+.6);FX.send.gain.setTargetAtTime(0,t,.1);FXB.lp=20000;FXB.send=0}
+/* 曲の切り替え：ループの音は「曲・テンポ・スウィング」ごとに作って取っておく（多くなったら古いものから捨てる）
+   手で遊ぶときは、どの曲も MENU の BPM。自動演奏では、1曲目と始めたときの曲はその BPM、ほかは曲ごとのテンポ */
+let curSong=0,songBusy=false,songLoad=-1;const songCache=new Map(),SONG_MAX=7;
+const SONG_BARS=80;                                   // 1曲をこれくらい流したら次の曲へ（小節）
+// 1曲目は従来の保存値を使い、ほかの曲でのテンポ調整は曲ごとに覚える。
+const tempoKey=n=>n?'righthand_bpm_'+n:'righthand_bpm';
+const songTempos=SONGS.map((song,n)=>{
+  if(!n)return BPM;
+  try{
+    const saved=Number(localStorage.getItem(tempoKey(n)));
+    if(saved>=60&&saved<=140)return saved;
+  }catch(e){}
+  return song.bpm;
+});
+const songBpm=n=>songTempos[n];
+function useSongTempo(n){
+  const bpm=songBpm(n);
+  clearTimeout(bpmT);
+  wantBpm=0;
+  taps=[];
+  if(BPM!==bpm){
+    setTimes(bpm);
+    for(const pad of BANKS.flat(2).filter(d=>d.tempo)){
+      rend(pad.dur,pad.fn,{level:pad.lv}).then(buf=>{
+        if(BPM===bpm)pad.buf=buf;
+      }).catch(console.error);
+    }
+  }
+  showBpm();
+}
+const sKey=(n,b)=>n+'/'+b+'/'+SWING;
+function cachePut(k,v){songCache.delete(k);songCache.set(k,v);while(songCache.size>SONG_MAX)songCache.delete(songCache.keys().next().value)}
+function withTimes(bpm,f){const b0=BPM;setTimes(bpm);try{return f()}finally{setTimes(b0)}}
+async function songMel(n){const s=SONGS[n];if(!n||s.mel)return;const mel={PIANO:[],EP:[]};
+  for(const m of s.pent){mel.PIANO.push({buf:await rend(2,(c,o)=>piano(c,o,0,mtof(m),.9,1.6),{level:.6})});
+    mel.EP.push({buf:await rend(2,(c,o)=>ep(c,o,0,mtof(m),.9,1.4),{level:.6})})}
+  s.mel=mel}
+async function renderSong(n,bpm){const k=sKey(n,bpm);if(songCache.has(k))return songCache.get(k);
+  const out=[];
+  for(const d of SONGS[n].defs)out.push(await withTimes(bpm,()=>d.vinyl?Promise.resolve(vinylBuf()):rend(LOOP_LEN*(d.reps||1),d.fn,{loop:true,tail:2.5,level:d.lv})));
+  cachePut(k,out);return out}
+async function songsPrep(){if(songBusy)return;songBusy=true;
+  try{for(let n=0;n<SONGS.length;n++){if(!auto)break;await songMel(n);if(auto&&!songReady(n))await renderSong(n,songBpm(n))}}catch(e){console.error(e)}finally{songBusy=false}}
+const songReady=n=>songCache.has(sKey(n,songBpm(n)));
+/* 自動演奏：T から曲 n へ。前の曲のループは少しずつ消し、テンポと拍の基準を新しい曲にする */
+function swapSong(n,T){const bufs=songCache.get(sKey(n,songBpm(n)));
+  for(const l of loopSt){if(l.src){try{const g=l.g.gain;g.cancelScheduledValues(T);g.setTargetAtTime(0,T,.35);l.src.stop(T+2.5)}catch(e){}}
+    Object.assign(l,{src:null,st:'off',fade:false,committed:false,stopAt:0})}
+  for(const m of MEMS)if(m.st==='play'||m.st==='rec'){m.st=m.ev.length?'stop':'empty';m.stopAt=0}
+  curSong=n;loopSt.forEach((l,i)=>{l.d=SONGS[n].defs[i];l.buf=bufs[i]});
+  useSongTempo(n);t0=T;if(auto)auto.t0=t0}
+/* 自動演奏が終わったら、始めたときの曲とテンポに戻す（音がなければ作り直す） */
+function songRestore(base){if(curSong===base.song&&BPM===base.bpm)return;const now=AC?AC.currentTime:0;
+  for(const l of loopSt){if(l.src){try{const g=l.g.gain;g.cancelScheduledValues(now);g.setTargetAtTime(0,now,.12);l.src.stop(now+.8)}catch(e){}}
+    Object.assign(l,{src:null,st:'off',fade:false,committed:false,stopAt:0})}
+  curSong=base.song;useSongTempo(curSong);const bufs=songCache.get(sKey(curSong,BPM));
+  loopSt.forEach((l,i)=>{l.d=SONGS[curSong].defs[i];if(bufs)l.buf=bufs[i]});showBpm();updMenuSub();
+  if(!bufs){retempoBusy=true;showBpm(tr('retempo'));
+    Promise.all(loopSt.map(renderLoop)).catch(e=>console.error(e)).finally(()=>{cachePut(sKey(curSong,BPM),loopSt.map(l=>l.buf));retempoBusy=false;showBpm()})}}
+/* 手で遊ぶとき：MENU のフリックで曲 n へ。鳴っているループは、次の小節の頭で新しい曲の同じループに入れ替わる */
+function setSongBuffers(n,bufs){
+  useSongTempo(n);
+  curSong=n;
+  loopSt.forEach((l,i)=>{l.d=SONGS[n].defs[i];l.buf=bufs[i]});
+  updMenuSub();
+}
+async function pickSong(n){if(!ready||songLoad>=0)return;
+  if(auto){if(n!==curSong){auto.pos=auto.len;auto.songTo=n;auto.songGo=0;auto.skip=auto.back=false}return}
+  if(n===curSong||retempoBusy||demo)return;
+  songLoad=n;
+  updMenuSub();
+  const key=sKey(n,songBpm(n)),previousBpm=BPM;
+  let bufs,T;
+  try{
+    bufs=await renderSong(n,songBpm(n));
+    // 切り替え直前まで旧テンポでメモリーと連打を進める。
+    if(live()&&clockOn()){
+      T=nextBar(AC.currentTime+.12);
+      await new Promise(resolve=>setTimeout(resolve,Math.max(0,T-AC.currentTime-.1)*1000));
+    }
+  }catch(e){console.error(e)}
+  finally{songLoad=-1;updMenuSub()}
+  if(!bufs||auto||demo||retempoBusy||previousBpm!==BPM||key!==sKey(n,songBpm(n)))return;
+  cachePut(sKey(curSong,BPM),loopSt.map(l=>l.buf));
+  const go=live()&&clockOn();
+  if(!go||T==null||T<AC.currentTime)T=AC.currentTime;
+  const was=loopSt.map(l=>l.st==='on'||l.st==='queued');
+  for(const l of loopSt){if(l.src){try{const g=l.g.gain;g.cancelScheduledValues(T);g.setTargetAtTime(0,T,.006);l.src.stop(T+.08)}catch(e){}}
+    Object.assign(l,{src:null,st:'off',fade:false,committed:false,stopAt:0})}
+  setSongBuffers(n,bufs);
+  if(go){
+    t0=T;
+    metUntil=T;
+    for(const r of reps.values())r.k=0;
+    for(const m of MEMS)if(m.st==='play'||m.st==='rec')m.until=T;
+    loopSt.forEach((l,i)=>{if(was[i])startLoop(l,false,T)});
+  }
+  flash(menuEl)}
 /* メロディー：F マイナーの6音で短いフレーズを作り、少しずつ変えながらくり返す。
    1小節目の和音は D♭M9、2小節目は Cm11（ループに合わせる）。Cm の上では A♭ を避ける */
 const NOTES=['F','A♭','B♭','C','E♭','F↑'];
@@ -1050,33 +1446,57 @@ function planMel(a,sc,T){const barNo=Math.round((T-t0)/BAR),half=((barNo%2)+2)%2
     if(a.play&&a.motif&&rare(.4)){const m=a.motif.map(n=>({...n}));const k=m.length-1-Math.floor(Math.random()*2);m[k].d=Math.max(0,Math.min(5,m[k].d+pick([-1,1])));a.motif=m}}
   if(!a.play||!a.motif)return;
   for(const n of a.motif){if(Math.floor(n.st/16)!==half)continue;
-    let d=n.d;if(half===1&&d===1)d=pick([0,2]);                    // Cm の上では A♭ を B♭ か F に
-    const st=n.st%16,d2=padBy(sc.mel+'\n'+NOTES[d]);if(d2)a.q.push({t:T+st*STEP+(st%2?SW:0)+(Math.random()-.5)*.012,d:d2})}}
+    let d=n.d;if(!curSong&&half===1&&d===1)d=pick([0,2]);         // Cm の上では A♭ を B♭ か F に（1曲目だけ）
+    const st=n.st%16,d2=curSong?SONGS[curSong].mel&&SONGS[curSong].mel[sc.mel][d]:padBy(sc.mel+'\n'+NOTES[d]);if(d2)a.q.push({t:T+st*STEP+(st%2?SW:0)+(Math.random()-.5)*.012,d:d2})}}
 function planBar(T){const a=auto;
-  if(a.pos>=a.len){const prev=a.key;let k=prev?pick(SECS[prev].next):(a.fresh?'intro':'beat');
+  if(a.pos>=a.len){const prev=a.key,K=Object.keys(SECS),n=K.indexOf(prev),NS=SONGS.length;let k,song=-1;
+    if(prev&&a.songTo>=0){song=a.songTo;k='intro'}                                            // MENU のフリック：選んだ曲の 1 へ
+    else if(prev&&a.songGo){song=(curSong+a.songGo+NS)%NS;k='intro'}                                // MEM1・2：次・前の曲の 1 へ
+    else if(prev&&(a.skip||a.back))k=K[(n+(a.back?K.length-1:1))%K.length];                  // MEM3・4：場面を番号順に1つ進む・戻る（12 と 1 はつながる）
+    else if(prev&&a.songBars>=SONG_BARS){song=(curSong+1)%NS;k='intro'}                     // しばらく流したら次の曲へ
+    else k=prev?pick(SECS[prev].next):(a.fresh?'intro':'beat');
+    if(song>=0){
+      if(songReady(song)){
+        swapSong(song,T);
+        a.songBars=0;
+      }else{
+        songsPrep();
+        // 選曲先の準備が済むまで、今のループを鳴らして次の小節で再試行する。
+        if(a.songGo||a.songTo>=0)return;
+        k=pick(SECS[prev].next);
+      }
+    }
+    a.skip=a.back=false;a.songGo=0;a.songTo=-1;
     const sc=SECS[k];a.key=k;a.len=pick(sc.len);a.pos=0;a.motif=sc.mel?newMotif():null;a.play=false;a.blk=0;
-    autoLoops(sc.loops,T);autoTone(sc,T,a.len);showAuto()}
+    autoLoops(curSong&&danceOpening[k]||sc.loops,T);
+    autoTone(sc,T,a.len);showAuto()}
   const sc=SECS[a.key],last=a.pos===a.len-1;
   if(sc.mel&&a.pos>=1)planMel(a,sc,T);                            // 入ってすぐは弾かない
   /* 飾りはほんの少しだけ：ドラムが戻る直前の逆再生シンバルと、まれなベル */
-  if(last&&!sc.loops.includes(0)&&!sc.loops.includes(1)&&rare(.5)){const d=padBy('REV\nCYM');if(d)a.q.push({t:T+BAR-1.3,d})}
+  if(last&&!(curSong&&danceOpening[a.key])&&!sc.loops.includes(0)&&!sc.loops.includes(1)&&rare(.5)){const d=padBy('REV\nCYM');if(d)a.q.push({t:T+BAR-1.3,d})}
   if(!sc.mel&&a.pos%4===2&&rare(.04)){const d=padBy(pick(['TRIANGLE','BELL']));if(d)a.q.push({t:T+8*STEP,d})}
-  a.pos++}
+  a.pos++;a.songBars=(a.songBars||0)+1}
 /* 次の場面へ：次の小節の頭から切り替える */
-function autoNext(){if(!auto)return;auto.pos=auto.len;flash(menuEl)}
+function autoNext(){if(!auto)return;auto.pos=auto.len;auto.songGo=0;auto.songTo=-1;auto.skip=true;auto.back=false;flash(menuEl)}
+function autoPrev(){if(!auto)return;auto.pos=auto.len;auto.songGo=0;auto.songTo=-1;auto.skip=false;auto.back=true}
+/* 曲を変える：次の小節の頭から、次（+1）・前（-1）の曲の 1 へ */
+function autoSong(d){if(!auto)return;auto.pos=auto.len;auto.songTo=-1;auto.songGo=d;auto.skip=auto.back=false}
 function autoTick(){const a=auto;if(!a||!live()||retempoBusy)return;const now=AC.currentTime;
   if(a.t0!==t0){a.t0=t0;a.q=[];a.nextT=nextBar(now+.2)}           // BPM を変えたとき：次の小節から続ける
   if(a.nextT<now+.05)a.nextT=nextBar(now+.35);                      // 画面が裏にあって遅れたとき
   while(a.nextT<now+.4){planBar(a.nextT);a.nextT+=BAR}
   a.q=a.q.filter(e=>{if(e.t<now+.1){if(e.t>now-.05)hitPad(e.d,null,e.t);return false}return true})}
-function showAuto(){const on=!!auto;document.body.classList.toggle('auto',on);menuEl.classList.toggle('shf',on);
+function showAuto(){const on=!!auto;document.body.classList.toggle('auto',on);menuEl.classList.toggle('shf',on);[0,1,2,3].forEach(i=>{const e=memEls[i],lb=on?['NEXT\nSONG','PREV\nSONG','NEXT\nSCENE','PREV\nSCENE'][i]:'MEM '+(i+1);e.classList.toggle('shf',!on);e.querySelector('.lb').textContent=lb;
+    const ic=e.querySelector('.ic');ic.style.display=on?'':'none';ic.classList.toggle('flip',on&&i%2===1);if(on)e.style.setProperty('--ic','url(data:image/png;base64,'+ICONS.next+')')});fitLabels();
   updMenuSub();
   $('autoBtn').innerHTML=on?tr('autoStop'):tr('autoBtn')}
-function autoStart(){if(auto||demo||!ready)return;audioCheck();if(!live())return;
+function autoStart(){if(auto||demo||!ready||songLoad>=0)return;audioCheck();if(!live())return;
   const fresh=!clockOn();if(fresh)t0=AC.currentTime+.15;
   auto={q:[],pos:0,len:0,key:null,fresh,t0,nextT:fresh?t0:nextBar(AC.currentTime+.35),iv:setInterval(autoTick,25)};
+  MEMS.forEach((m,i)=>{if(m.st==='rec')memPress(i)});
+  auto.base=curSong;auto.baseBpm=BPM;auto.songTo=-1;cachePut(sKey(curSong,BPM),loopSt.map(l=>l.buf));songsPrep();
   showAuto();autoTick()}
-function autoEnd(){if(!auto)return;clearInterval(auto.iv);auto=null;autoToneOff();showAuto()}
+function autoEnd(){if(!auto)return;clearInterval(auto.iv);const base={song:auto.base,bpm:auto.baseBpm};auto=null;autoToneOff();songRestore(base);showAuto()}
 $('autoNext').addEventListener('click',()=>{openMenu(false);autoNext()});
 $('autoBtn').addEventListener('click',()=>{openMenu(false);if(auto){autoEnd();stopAll(false)}else autoStart()});
 
@@ -1133,6 +1553,20 @@ document.addEventListener('keydown',e=>{
    はじめに：触って音を解禁 → 全部の音を作る
    ============================================================ */
 let starting=false;
+/* タイトル：左から右へ、ふわふわと小さな暗いグレーの四角が数個飛ぶ（光らせない） */
+(()=>{const cv=$('fly'),cx=cv.getContext('2d'),N=6;let W=0,H=0,dpr=1,last=0;const ps=[];
+  const spawn=(p,first)=>{p.x=first?Math.random()*W:-20-Math.random()*W*.4;p.y=H*(.2+Math.random()*.6);p.v=14+Math.random()*22;
+    p.r=8+4*Math.floor(Math.random()*2);p.a=.35+Math.random()*.45;p.g=62+Math.floor(Math.random()*70);p.w=6+Math.random()*16;p.f=.25+Math.random()*.5;p.ph=Math.random()*6.3;p.tw=.8+Math.random()*1.6};
+  const size=()=>{const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)};
+  function step(t){if($('start').style.display==='none')return;requestAnimationFrame(step);
+    const r=cv.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1)size();
+    const dt=Math.min(.05,(t-(last||t))/1000);last=t;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+    for(const p of ps){p.x+=p.v*dt;p.ph+=dt;if(p.x>W+30)spawn(p,false);
+      const y=p.y+Math.sin(p.ph*p.f*.9)*p.w,edge=Math.min(1,Math.max(0,p.x/(W*.15)),Math.max(0,(W-p.x)/(W*.15))),
+        al=edge*(.3+.7*p.a),gr=p.g;
+      cx.shadowColor='rgba(150,153,160,'+(al*.6).toFixed(3)+')';cx.shadowBlur=p.r*1.2;
+      cx.fillStyle='rgba('+gr+','+(gr+2)+','+(gr+8)+','+al.toFixed(3)+')';cx.fillRect(Math.round(p.x),Math.round(y),p.r,p.r)}}
+  size();for(let i=0;i<N;i++){const p={};spawn(p,true);ps.push(p)}requestAnimationFrame(step)})();
 async function boot(){if(starting)return;starting=true;
   ac();audioUnlock();keepAlive();
   if(matchMedia('(pointer:coarse)').matches){const de=document.documentElement;
