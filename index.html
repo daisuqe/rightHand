@@ -142,6 +142,7 @@ body.shift .pad.shiftkey .lb{color:#111}
 .mrow{display:flex;gap:8px}.mrow .mdemo{flex:1;min-width:0}
 .mrow .mdemo{white-space:nowrap}
 @media (max-width:520px){.mrow .mdemo small{display:none}}
+.mrow .mdemo.next{flex:none;padding:0 12px;display:none}body.auto .mrow .mdemo.next{display:flex}
 .mdemo.auto{background:linear-gradient(#7a4fa8,#563579);color:#f4eaff}
 body.auto .ctl.menu .sub{color:#d8c2ff;opacity:1}
 body.rec .ctl.menu .sub{color:#ff6b6b;opacity:1}
@@ -188,7 +189,7 @@ body.port.ccw #app{padding:max(6px,env(safe-area-inset-left)) max(8px,env(safe-a
 <div class="ov" id="menu">
   <div class="mbox">
     <div class="mhead"><span class="big"><i>r</i><i>i</i><i>g</i><i>h</i><i>t</i><b>H</b><i>a</i><i>n</i><i>d</i></span><span class="bpm" id="bpmhead"></span></div>
-    <div class="mrow"><div class="mdemo" id="demoBtn">▶ 使い方ムービー<small>音が出ます</small></div><div class="mdemo auto" id="autoBtn">▶ 自動演奏<small>一緒に叩ける</small></div></div>
+    <div class="mrow"><div class="mdemo" id="demoBtn">▶ 使い方ムービー<small>音が出ます</small></div><div class="mdemo auto" id="autoBtn">▶ 自動演奏<small>一緒に叩ける</small></div><div class="mdemo auto next" id="autoNext">⏭ 次へ</div></div>
     <label class="vol">VOLUME <input type="range" id="vol" min="0" max="100" value="80"></label>
     <div class="rot"><span>縦画面のとき</span><div class="rb" id="rotR">右回り ↻</div><div class="rb" id="rotL">左回り ↺</div></div>
     <div class="rot"><span>BPM</span><div class="rb" data-d="-5">−5</div><div class="rb" data-d="-1">−1</div><b id="bpmv" class="bpmv">88</b><div class="rb" data-d="1">+1</div><div class="rb" data-d="5">+5</div><div class="rb" id="tap">TAP</div></div>
@@ -207,7 +208,7 @@ body.port.ccw #app{padding:max(6px,env(safe-area-inset-left)) max(8px,env(safe-a
       <li><b>SHIFT＋BANK</b>　押さえている間だけエフェクト。A＝こもる　B＝細く　C＝エコー　D＝ラジオ</li>
       <li><b>録音（WAV）</b>　● 録音で開始（最長5分）。演奏中は MENU に ● REC。MENU を開いて ■ で止めると保存</li>
       <li><b>スウィング</b>　50＝まっすぐ。大きいほど跳ねる（MPC の SWING と同じ）</li>
-      <li><b>自動演奏</b>　4小節ごとに曲の流れを変えながら鳴り続ける。上に重ねて叩いてもOK。演奏中は MENU に「AUTO」と出る。止めるのは STOP か、MENU のこのボタン</li>
+      <li><b>自動演奏</b>　作業中に流しておける BGM。16小節ごとにループを1つずつ入れ替えて、ゆっくり流れが変わる。SHIFT＋MENU（または ⏭ 次へ）で次の場面へ。上に重ねて叩いてもOK。演奏中は MENU に「AUTO」と出る。止めるのは STOP か、MENU のこのボタン</li>
       <li><b>使い方ムービー</b>　この画面のいちばん上のボタン。途中で止めるときは右上の ✕</li>
       <li><b>MENU</b>　拍に合わせて光る（明るいのが1拍目）</li>
     </ul>
@@ -592,6 +593,9 @@ function audioCheck(){if(!AC||AC.state!=='running'||audioStale)audioReset();else
 const live=()=>AC&&AC.state==='running'&&!audioStale;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keepStop();else if(AC){ac();keepAlive()}});
 window.addEventListener('pageshow',()=>{if(AC)ac()});
+/* iPhone は「指を離した瞬間」でないと <audio> の再生を許さないことがある。
+   押した・離した・クリックのどれでも、無音の <audio> を流し始める（消音スイッチがオンでも鳴らすため。DIGRI と同じ） */
+for(const ev of ['pointerup','touchend','click','keydown'])window.addEventListener(ev,()=>{if(!AC)return;keepAlive();if((AC.state!=='running'||audioStale)&&ready)audioCheck();else audioUnlock()},{passive:true,capture:true});
 
 /* ============================================================
    鳴らす・ループ・ノートリピート
@@ -613,7 +617,7 @@ function startLoop(l,now_,at){const a=AC,now=a.currentTime;
   const s=a.createBufferSource(),g=a.createGain();s.buffer=l.buf;s.loop=true;
   g.gain.setValueAtTime(0,l.startAt);g.gain.linearRampToValueAtTime(1,l.startAt+.008);
   s.connect(g);g.connect(MASTER);s.start(l.startAt,off);
-  Object.assign(l,{src:s,g,st:'queued',stopAt:0,committed:false})}
+  Object.assign(l,{src:s,g,st:'queued',stopAt:0,committed:false,fade:false})}
 function killLoop(l){const now=AC.currentTime;
   if(l.src){try{l.g.gain.cancelScheduledValues(now);l.g.gain.setValueAtTime(l.g.gain.value,now);l.g.gain.linearRampToValueAtTime(0,now+.02);l.src.stop(now+.03)}catch(e){}}
   l.src=null;l.st='off'}
@@ -621,7 +625,9 @@ function toggleLoop(l,now_){if(!live()||!l.buf||retempoBusy)return;
   if(l.st==='off')startLoop(l,now_);
   else if(l.st==='queued')killLoop(l);
   else if(l.st==='on'){if(now_)killLoop(l);else{l.stopAt=nextBar(AC.currentTime+.03);l.st='stopping'}}
-  else if(l.st==='stopping'){if(now_)killLoop(l);else if(!l.committed){l.st='on';l.stopAt=0}}}
+  else if(l.st==='stopping'){if(now_)killLoop(l);else if(!l.committed){l.st='on';l.stopAt=0;unfade(l)}}}
+/* 自動演奏がフェードで抜いている途中に戻すとき：音量を元に */
+function unfade(l){if(!l.fade||!l.g)return;const g=l.g.gain,t=AC.currentTime;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(1,t+.05)}catch(e){}l.fade=false}
 function stopAll(now_){if(!live())return;for(const l of loopSt){if(l.st==='queued'||now_&&l.st!=='off')killLoop(l);else if(l.st==='on')toggleLoop(l,false)}
   const at=now_?AC.currentTime:nextBar(AC.currentTime+.03);
   for(const m of MEMS)if(m.st==='rec'||m.st==='play'){if(m.st==='rec')m.st='play';if(now_){m.st=m.ev.length?'stop':'empty'}else m.stopAt=at}}
@@ -647,7 +653,7 @@ function tick(){if(!live())return;const now=AC.currentTime;
   for(const l of loopSt){
     if(l.st==='queued'&&now>=l.startAt)l.st='on';
     if(l.st==='stopping'&&!l.committed&&l.stopAt-now<.12){
-      try{l.g.gain.setValueAtTime(1,l.stopAt-.012);l.g.gain.linearRampToValueAtTime(0,l.stopAt);l.src.stop(l.stopAt+.01)}catch(e){}l.committed=true}
+      try{if(!l.fade){l.g.gain.setValueAtTime(1,l.stopAt-.012);l.g.gain.linearRampToValueAtTime(0,l.stopAt)}l.src.stop(l.stopAt+.01)}catch(e){}l.committed=true}
     if(l.st==='stopping'&&now>=l.stopAt){l.st='off';l.src=null}}
   for(const r of reps.values())while(gridT(r.k)<now+.1){if(r.d.fx!=='tape'){hitPad(r.d,r.el,gridT(r.k));recHit(r.d,gridT(r.k))}r.k++}
   memTick(now)}
@@ -760,7 +766,7 @@ function labelPads(){for(const p of padEls){const d=BANKS[bank][p.r][p.c];p.el.s
 labelPads();
 bankEls.forEach((e,i)=>press(e,()=>{if(shiftOn()&&live()){fxOn(i);e.classList.add('fx');return()=>{fxOff(i);e.classList.remove('fx')}}bank=i;labelPads()}));
 press(stopEl,()=>{autoEnd();stopAll(shiftOn());flash(stopEl)});
-press(menuEl,()=>{openMenu(true)});
+press(menuEl,()=>{if(shiftOn()&&auto){autoNext();return}openMenu(true)});
 /* MENU：使い方・音量・縦画面のときの回す向き */
 function openMenu(o){$('menu').classList.toggle('open',o)}
 $('mclose').addEventListener('click',()=>openMenu(false));
@@ -953,48 +959,40 @@ function endDemo(){if(!demo)return;const d=demo;d.stop=true;d.timers.forEach(cle
 $('demoX').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();endDemo()});
 $('demoBtn').addEventListener('click',()=>{openMenu(false);runDemo()});
 /* ============================================================
-   自動演奏（AUTO）：4小節ごとにループの組み合わせ（曲の場面）を変え、
-   場面の終わりにフィルや声ネタをパッドで叩く。上に重ねて叩いてもいい
+   自動演奏（AUTO）：8小節ごとに、ループを1〜2個だけ足したり抜いたりして流れを変える。
+   声ネタやフィルはたまにだけ。上に重ねて叩いてもいい。SHIFT＋MENU で次の場面へ
    ============================================================ */
 const padBy=n=>BANKS.flat(2).find(d=>d.n===n);
-const SEC_LEN=4;
+const SEC_LEN=16;
+const DRUMS=[0,1];
 const SECS={                                          // ループ番号：0 DRUMS1 1 DRUMS2 2 PERC 3 BASS 4 KEYS 5 PIANO 6 VOX 7 PAD 8 VINYL
-  intro:{name:'INTRO',loops:[8,4,7],next:['verse','bounce']},
-  verse:{name:'VERSE',loops:[8,0,3,4],next:['verse2','hook']},
-  verse2:{name:'VERSE',loops:[8,0,2,3,5],next:['hook','hook2']},
-  bounce:{name:'BOUNCE',loops:[8,1,3,4],next:['verse2','hook']},
-  hook:{name:'HOOK',loops:[8,0,2,3,4,6],next:['brk','verse','hook2']},
-  hook2:{name:'HOOK',loops:[8,1,2,3,4,6,7],next:['brk','bounce']},
-  brk:{name:'BREAK',loops:[8,7,5],next:['hook2','verse','bounce']}};
-const FILLS=[
-  [[8,'SNARE'],[10,'SNARE'],[12,'SNARE'],[13,'SNARE'],[14,'SNARE'],[15,'SNARE']],
-  [[12,'TOM HI'],[13,'TOM HI'],[14,'TOM'],[15,'TOM\nLOW']],
-  [[8,'SCRATCH'],[12,'SCRATCH\n2'],[14,'SCRATCH']],
-  [['rev','REV\nCYM'],[12,'WOO']]];
+  intro:{name:'INTRO',loops:[8,4],next:['warm']},
+  warm:{name:'WARM',loops:[8,4,7,3],next:['beat']},
+  beat:{name:'BEAT',loops:[8,0,3,4],next:['layer','piano','shaker']},
+  layer:{name:'LAYER',loops:[8,0,3,4,7],next:['beat','pianoPad','float']},
+  piano:{name:'PIANO',loops:[8,0,3,5],next:['pianoPad','beat']},
+  pianoPad:{name:'PIANO',loops:[8,0,3,5,7],next:['layer','float']},
+  shaker:{name:'SHAKER',loops:[8,0,2,3,4],next:['beat','layer']},
+  float:{name:'FLOAT',loops:[8,7,5],next:['warm','piano']}};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rare=p=>Math.random()<p;
 let auto=null;
-function autoLoops(set,at){loopSt.forEach((l,i)=>{if(!l.buf)return;const want=set.includes(i);
-  if(want){if(l.st==='off')startLoop(l,false,at);else if(l.st==='stopping'&&!l.committed){l.st='on';l.stopAt=0}}
+/* ドラムは小節の頭でそのまま入れ替え。ほかの音は1小節かけて入れて、1小節かけて抜く */
+function autoLoops(set,at){loopSt.forEach((l,i)=>{if(!l.buf)return;const want=set.includes(i),soft=!DRUMS.includes(i);
+  if(want){if(l.st==='off'){startLoop(l,false,at);if(soft){const g=l.g.gain;g.cancelScheduledValues(at);g.setValueAtTime(0,at);g.linearRampToValueAtTime(1,at+BAR)}}
+    else if(l.st==='stopping'&&!l.committed){l.st='on';l.stopAt=0;unfade(l)}}
   else if(l.st==='queued')killLoop(l);
-  else if(l.st==='on'){l.stopAt=at;l.st='stopping'}})}
+  else if(l.st==='on'){if(soft){const g=l.g.gain;g.cancelScheduledValues(at);g.setValueAtTime(1,at);g.linearRampToValueAtTime(0,at+BAR);l.fade=true;l.stopAt=at+BAR}else l.stopAt=at;l.st='stopping'}})}
 function planBar(T){const a=auto,b=a.bar%SEC_LEN,last=b===SEC_LEN-1;
-  const at=(st,n)=>{const d=padBy(n);if(!d)return;
-    const t=st==='rev'?T+BAR-1.3:st==='riser'?T+BAR-2.2:T+st*STEP+(st%2?SW:0);a.q.push({t,d})};
-  if(b===0){const prev=a.key;a.key=prev?pick(SECS[prev].next):(a.fresh?'intro':'verse');
-    const sc=SECS[a.key];autoLoops(sc.loops,T);showAuto();
-    if(prev&&(sc.loops.includes(0)||sc.loops.includes(1)))at(0,'CRASH')}
-  const k=a.key;
-  if(k==='intro'&&b===2)at(0,'AH');
-  if(k==='hook'||k==='hook2'){if(b%2===0){at(0,'HORN');at(6,'HORN')}if(b===1)at(12,pick(['YEAH','HEY']))}
-  if(k==='verse'&&b===1&&Math.random()<.6)at(12,'HEY');
-  if(k==='bounce'){at(6,'COW\nBELL');if(b===2)at(10,'OOH')}
-  if(k==='brk'){const v=['VOX F','VOX A♭','VOX C','VOX E♭'];
-    [[0,b%4],[3,(b+1)%4],[6,(b+2)%4],[10,(b+1)%4]].forEach(([st,i])=>at(st,v[i]));
-    if(b===1)at(8,'DUB\nECHO');if(b===2)at(0,'BOOM')}
-  if(last){if(k==='brk'){at('riser','RISER');[12,13,14,15].forEach(st=>at(st,'SNARE'))}
-    else if(k==='intro')at('rev','REV\nCYM');
-    else pick(FILLS).forEach(([st,n])=>at(st,n))}
+  const at=(st,n)=>{const d=padBy(n);if(!d)return;const t=st==='rev'?T+BAR-1.3:T+st*STEP+(st%2?SW:0);a.q.push({t,d})};
+  if(b===0){const prev=a.key;let k=prev?pick(SECS[prev].next):(a.fresh?'intro':'beat');
+    a.key=k;a.skipTo=false;autoLoops(SECS[k].loops,T);showAuto()}
+  /* 飾りはほんの少しだけ：ドラムが戻る直前の逆再生シンバルと、まれなベル */
+  if(last&&a.key==='float'&&rare(.5))at('rev','REV\nCYM');
+  if(b%4===2&&rare(.04))at(8,pick(['TRIANGLE','BELL']));
   a.bar++}
+/* 次の場面へ：次の小節の頭から切り替える */
+function autoNext(){if(!auto)return;auto.bar=Math.ceil(auto.bar/SEC_LEN)*SEC_LEN;auto.skipTo=true;flash(menuEl)}
 function autoTick(){const a=auto;if(!a||!live()||retempoBusy)return;const now=AC.currentTime;
   if(a.t0!==t0){a.t0=t0;a.q=[];a.nextT=nextBar(now+.2)}           // BPM を変えたとき：次の小節から続ける
   if(a.nextT<now+.05)a.nextT=nextBar(now+.35);                      // 画面が裏にあって遅れたとき
@@ -1008,6 +1006,7 @@ function autoStart(){if(auto||demo||!ready)return;audioCheck();if(!live())return
   auto={q:[],bar:0,key:null,fresh,t0,nextT:fresh?t0:nextBar(AC.currentTime+.35),iv:setInterval(autoTick,25)};
   showAuto();autoTick()}
 function autoEnd(){if(!auto)return;clearInterval(auto.iv);auto=null;showAuto()}
+$('autoNext').addEventListener('click',()=>{openMenu(false);autoNext()});
 $('autoBtn').addEventListener('click',()=>{openMenu(false);if(auto){autoEnd();stopAll(false)}else autoStart()});
 
 
