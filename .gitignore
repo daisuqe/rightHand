@@ -1,0 +1,13 @@
+# 作業用（アップしない）
+_work/
+
+# 説明用の .md はアップしない（README.md だけは残す：著作権の決まり）
+*.md
+!README.md
+
+# OS・エディタのゴミ
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.claude/
