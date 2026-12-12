@@ -193,35 +193,22 @@ body.port.ccw #app{padding:max(6px,env(safe-area-inset-left)) max(8px,env(safe-a
 <body>
 <div id="app">
   <div id="deck"><div id="lgrid" class="grid"></div><div id="pgrid" class="grid"></div><div id="cgrid" class="grid"></div></div>
-  <div id="finger"></div><div id="finger2"></div><div id="cap"></div><div id="demoX">✕ 終了</div>
+  <div id="finger"></div><div id="finger2"></div><div id="cap"></div><div id="demoX" data-t="demoX">✕ 終了</div>
 </div>
 <div class="ov" id="menu">
   <div class="mbox">
     <div class="mhead"><span class="big"><i>r</i><i>i</i><i>g</i><i>h</i><i>t</i><b>H</b><i>a</i><i>n</i><i>d</i></span><span class="bpm" id="bpmhead"></span></div>
-    <div class="mrow"><div class="mdemo" id="demoBtn">▶ 使い方ムービー<small>音が出ます</small></div><div class="mdemo auto" id="autoBtn">▶ 自動演奏<small>一緒に叩ける</small></div><div class="mdemo auto next" id="autoNext">⏭ 次へ</div></div>
+    <div class="mrow"><div class="mdemo" id="demoBtn" data-th="demoBtn">▶ 使い方ムービー<small>音が出ます</small></div><div class="mdemo auto" id="autoBtn">▶ 自動演奏<small>一緒に叩ける</small></div><div class="mdemo auto next" id="autoNext" data-t="next">⏭ 次へ</div></div>
     <label class="vol">VOLUME <input type="range" id="vol" min="0" max="100" value="80"></label>
-    <div class="rot"><span>縦画面のとき</span><div class="rb" id="rotR">右回り ↻</div><div class="rb" id="rotL">左回り ↺</div></div>
+    <div class="rot"><span data-t="rot">縦画面のとき</span><div class="rb" id="rotR" data-t="rotR">右回り ↻</div><div class="rb" id="rotL" data-t="rotL">左回り ↺</div></div>
     <div class="rot"><span>BPM</span><div class="rb" data-d="-5">−5</div><div class="rb" data-d="-1">−1</div><b id="bpmv" class="bpmv">88</b><div class="rb" data-d="1">+1</div><div class="rb" data-d="5">+5</div><div class="rb" id="tap">TAP</div></div>
     <div class="bpmst" id="bpmst"></div>
-    <div class="rot" id="swsel"><span>スウィング</span><div class="rb" data-sw="50">50</div><div class="rb" data-sw="54">54</div><div class="rb" data-sw="58">58</div><div class="rb" data-sw="62">62</div><div class="rb" data-sw="66">66</div></div>
-    <div class="rot"><span>録音（WAV）</span><b class="rectime" id="recTime"></b><div class="rb" id="recBtn">● 録音</div></div>
-    <div class="rot" id="qsel"><span>メモリーの補正</span><div class="rb" data-q="8">1/8</div><div class="rb" data-q="16">1/16</div><div class="rb" data-q="32">1/32</div><div class="rb" data-q="off">OFF</div></div>
-    <div class="rot"><span>録音中のクリック（ループが鳴っていない時）</span><div class="rb" id="metro">ON</div></div>
-    <ul>
-      <li><b>▲</b>　SHIFT を押している間、働きが変わるボタンに ▲ が出る</li>
-      <li><b>LOOP</b>　押す＝次の小節の頭で ON・OFF</li>
-      <li><b>SHIFT＋LOOP</b>　すぐに ON・OFF（拍はずれない）</li>
-      <li><b>SHIFT＋パッド</b>　押さえている間、16分で連打</li>
-      <li><b>BANK A〜D</b>　パッド30個の音の組を切り替え</li>
-      <li><b>MEM 1〜4</b>　押す＝録音（2小節をくり返し重ね録り）→ もう一度押す＝再生。中身は閉じても残る<br>再生中に押す＝また重ね録り ／ SHIFT＋押す＝ミュート・戻す ／ 長押し＝消す</li>
-      <li><b>STOP</b>　次の小節でループとメモリーを全部止める（SHIFT＋で すぐ）</li>
-      <li><b>SHIFT＋BANK</b>　押さえている間だけエフェクト。A＝こもる　B＝細く　C＝エコー　D＝ラジオ</li>
-      <li><b>録音（WAV）</b>　● 録音で開始（最長5分）。演奏中は MENU に ● REC。MENU を開いて ■ で止めると保存</li>
-      <li><b>スウィング</b>　50＝まっすぐ。大きいほど跳ねる（MPC の SWING と同じ）</li>
-      <li><b>自動演奏</b>　作業中に流しておける BGM。8〜24小節ごとに場面が変わる。ピアノやエレピのメロディー、こもった音から開く所、エコーの深い所もある。SHIFT＋MENU（または ⏭ 次へ）で次の場面へ。上に重ねて叩いてもOK。演奏中は MENU に「AUTO」と出る。止めるのは STOP か、MENU のこのボタン</li>
-      <li><b>使い方ムービー</b>　この画面のいちばん上のボタン。途中で止めるときは右上の ✕</li>
-      <li><b>MENU</b>　拍に合わせて光る（明るいのが1拍目）</li>
-    </ul>
+    <div class="rot" id="swsel"><span data-t="swing">スウィング</span><div class="rb" data-sw="50">50</div><div class="rb" data-sw="54">54</div><div class="rb" data-sw="58">58</div><div class="rb" data-sw="62">62</div><div class="rb" data-sw="66">66</div></div>
+    <div class="rot"><span data-t="rec">録音（WAV）</span><b class="rectime" id="recTime"></b><div class="rb" id="recBtn">● 録音</div></div>
+    <div class="rot" id="qsel"><span data-t="quant">メモリーの補正</span><div class="rb" data-q="8">1/8</div><div class="rb" data-q="16">1/16</div><div class="rb" data-q="32">1/32</div><div class="rb" data-q="off">OFF</div></div>
+    <div class="rot"><span data-t="metro">録音中のクリック（ループが鳴っていない時）</span><div class="rb" id="metro">ON</div></div>
+    <ul id="help"></ul>
+    <div class="rot" id="langsel"><span data-t="lang">言語</span><div class="rb" data-lang="ja">日本語</div><div class="rb" data-lang="en">English</div><div class="rb" data-lang="ko">한국어</div></div>
     <div class="mfoot"><span class="mspace"></span><div class="mclose" id="mclose">CLOSE</div><button id="appsBtn" type="button" aria-label="App list"><canvas width="16" height="16"></canvas></button></div>
   </div>
 </div>
@@ -237,6 +224,21 @@ body.port.ccw #app{padding:max(6px,env(safe-area-inset-left)) max(8px,env(safe-a
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+/* ============================================================
+   ことば：日本語・英語・韓国語。初めは OS の言語（それ以外は英語）。MENU のいちばん下で切り替え
+   ============================================================ */
+const I18N={"ja": {"demoX": "✕ 終了", "demoBtn": "▶ 使い方ムービー<small>音が出ます</small>", "autoBtn": "▶ 自動演奏<small>一緒に叩ける</small>", "autoStop": "■ 自動演奏を止める", "next": "⏭ 次へ", "rot": "縦画面のとき", "rotR": "右回り ↻", "rotL": "左回り ↺", "swing": "スウィング", "rec": "録音（WAV）", "recStart": "● 録音", "recStop": "■ 止めて保存", "quant": "メモリーの補正", "metro": "録音中のクリック（ループが鳴っていない時）", "lang": "言語", "retempo": "作り直し中…", "apps": "アプリ一覧に移動します。\nこのゲームを離れますがよろしいですか？", "help": [["▲", "SHIFT を押している間、働きが変わるボタンに ▲ が出る"], ["LOOP", "押す＝次の小節の頭で ON・OFF"], ["SHIFT＋LOOP", "すぐに ON・OFF（拍はずれない）"], ["SHIFT＋パッド", "押さえている間、16分で連打"], ["BANK A〜D", "パッド30個の音の組を切り替え"], ["MEM 1〜4", "押す＝録音（2小節をくり返し重ね録り）→ もう一度押す＝再生。中身は閉じても残る<br>再生中に押す＝また重ね録り ／ SHIFT＋押す＝ミュート・戻す ／ 長押し＝消す"], ["STOP", "次の小節でループとメモリーを全部止める（SHIFT＋で すぐ）"], ["SHIFT＋BANK", "押さえている間だけエフェクト。A＝こもる　B＝細く　C＝エコー　D＝ラジオ"], ["録音（WAV）", "● 録音で開始（最長5分）。演奏中は MENU に ● REC。MENU を開いて ■ で止めると保存"], ["スウィング", "50＝まっすぐ。大きいほど跳ねる（MPC の SWING と同じ）"], ["自動演奏", "作業中に流しておける BGM。8〜24小節ごとに場面が変わる。ピアノやエレピのメロディー、こもった音から開く所、エコーの深い所もある。SHIFT＋MENU（または ⏭ 次へ）で次の場面へ。上に重ねて叩いてもOK。演奏中は MENU に「AUTO」と出る。止めるのは STOP か、MENU のこのボタン"], ["使い方ムービー", "この画面のいちばん上のボタン。途中で止めるときは右上の ✕"], ["MENU", "拍に合わせて光る（明るいのが1拍目）"]], "d_intro": "rightHand の使い方を、音を出しながら紹介します", "d_loop": "左の2列は「ループ」。押すと、次の小節の頭から鳴りはじめます", "d_wait": "点滅しているのは「次の小節を待っている」しるし", "d_bass": "ベースを重ねて…", "d_keys": "エレピも。ループはいくつでも重ねられます", "d_pads": "真ん中の30個は「パッド」。叩いた瞬間に鳴ります", "d_bank": "右の BANK A〜D で、パッドの音の組を切り替えます", "d_bankB": "BANK B はピアノ。メロディーも弾けます", "d_repeat": "SHIFT を押しながらパッドを押さえると、16分で連打（ノートリピート）", "d_mem": "MEM を押すと録音。2小節をくり返しながら、叩いた音を覚えます", "d_quant": "少しくらいタイミングがずれても、16分にそろえて記録します", "d_play": "もう一度押すと再生。何周でも重ね録りできます", "d_stop": "STOP は、次の小節でループとメモリーをまとめて止めます", "d_now": "SHIFT＋ループなら、待たずにすぐ鳴ります（拍はずれません）", "d_fx": "SHIFT 中は、働きが変わるボタンに ▲。SHIFT＋BANK はエフェクト。A で、こもった音に", "d_echo": "C はエコー。離すと元に戻ります", "d_tape": "最後は TAPE STOP。テープが止まるように、全部を止めます", "d_end": "MENU には自動演奏・録音・テンポやスウィングもあります。さあ、叩いてみよう！"}, "en": {"demoX": "✕ Exit", "demoBtn": "▶ How to play<small>with sound</small>", "autoBtn": "▶ Auto play<small>jam along</small>", "autoStop": "■ Stop auto play", "next": "⏭ Next", "rot": "Portrait", "rotR": "Right ↻", "rotL": "Left ↺", "swing": "Swing", "rec": "Record (WAV)", "recStart": "● REC", "recStop": "■ Stop & save", "quant": "Quantize", "metro": "Click while recording (when no loop plays)", "lang": "Language", "retempo": "Rebuilding…", "apps": "This will take you to the app list.\nDo you want to leave this game?", "help": [["▲", "While SHIFT is held, ▲ marks buttons that do something else"], ["LOOP", "Tap = on/off at the start of the next bar"], ["SHIFT＋LOOP", "On/off right away (stays in time)"], ["SHIFT＋PAD", "Hold for 16th-note repeat"], ["BANK A–D", "Switch the set of 30 pad sounds"], ["MEM 1–4", "Tap = record (loops 2 bars so you can overdub) → tap again = play. Kept after you close the app<br>Tap while playing = overdub again / SHIFT＋tap = mute・unmute / hold = clear"], ["STOP", "Stops all loops and memories at the next bar (SHIFT＋ for right away)"], ["SHIFT＋BANK", "Effect while held. A = muffled　B = thin　C = echo　D = radio"], ["Record (WAV)", "Start with ● REC (up to 5 min). MENU shows ● REC while recording. Open MENU and tap ■ to stop and save"], ["Swing", "50 = straight. Higher = bouncier (same as MPC SWING)"], ["Auto play", "Background music while you work. The scene changes every 8–24 bars: piano and EP melodies, a muffled sound that opens up, deep echo. SHIFT＋MENU (or ⏭ Next) jumps to the next scene. Play along on top. MENU shows “AUTO” while it plays. Stop it with STOP or this button in MENU"], ["How to play", "The button at the top of this screen. To stop it midway, tap ✕ at the top right"], ["MENU", "Flashes with the beat (brighter = beat 1)"]], "d_intro": "Here is how to play rightHand, with sound.", "d_loop": "The two left columns are loops. Tap one and it starts at the next bar.", "d_wait": "Blinking means it is waiting for the next bar.", "d_bass": "Add the bass…", "d_keys": "And the keys. Stack as many loops as you like.", "d_pads": "The 30 in the middle are pads. They sound the moment you hit them.", "d_bank": "BANK A–D on the right switch the pad sounds.", "d_bankB": "BANK B is piano. You can play melodies too.", "d_repeat": "Hold SHIFT and hold a pad for 16th-note repeat.", "d_mem": "Tap MEM to record. It loops 2 bars and remembers what you hit.", "d_quant": "Even if your timing is a little off, it snaps to 16th notes.", "d_play": "Tap again to play. Overdub as many times as you like.", "d_stop": "STOP stops all loops and memories at the next bar.", "d_now": "SHIFT + loop starts right away (still in time).", "d_fx": "While SHIFT is held, ▲ marks buttons that change. SHIFT + BANK is an effect. A muffles the sound.", "d_echo": "C is echo. Let go and it goes back.", "d_tape": "Finally, TAPE STOP. Everything slows down like a tape.", "d_end": "MENU also has auto play, recording, tempo and swing. Now give it a try!"}, "ko": {"demoX": "✕ 종료", "demoBtn": "▶ 사용법 영상<small>소리가 나요</small>", "autoBtn": "▶ 자동 연주<small>같이 칠 수 있어요</small>", "autoStop": "■ 자동 연주 멈추기", "next": "⏭ 다음", "rot": "세로 화면일 때", "rotR": "오른쪽 ↻", "rotL": "왼쪽 ↺", "swing": "스윙", "rec": "녹음 (WAV)", "recStart": "● 녹음", "recStop": "■ 멈추고 저장", "quant": "메모리 보정", "metro": "녹음 중 클릭 (루프가 없을 때)", "lang": "언어", "retempo": "다시 만드는 중…", "apps": "앱 목록으로 이동합니다.\n이 게임을 나가시겠습니까?", "help": [["▲", "SHIFT를 누르는 동안 기능이 바뀌는 버튼에 ▲가 표시돼요"], ["LOOP", "누르기 = 다음 마디 처음에 ON・OFF"], ["SHIFT＋LOOP", "바로 ON・OFF (박자는 어긋나지 않아요)"], ["SHIFT＋패드", "누르고 있는 동안 16분음표로 연타"], ["BANK A〜D", "패드 30개의 소리 묶음을 바꿔요"], ["MEM 1〜4", "누르기 = 녹음 (2마디를 반복하며 겹쳐 녹음) → 다시 누르기 = 재생. 앱을 닫아도 남아요<br>재생 중 누르기 = 다시 겹쳐 녹음 / SHIFT＋누르기 = 음소거・해제 / 길게 누르기 = 지우기"], ["STOP", "다음 마디에서 루프와 메모리를 모두 멈춰요 (SHIFT＋는 바로)"], ["SHIFT＋BANK", "누르고 있는 동안만 이펙트. A = 먹먹하게　B = 가늘게　C = 에코　D = 라디오"], ["녹음 (WAV)", "● 녹음으로 시작 (최대 5분). 녹음 중에는 MENU에 ● REC. MENU를 열고 ■를 누르면 멈추고 저장"], ["스윙", "50 = 똑바로. 클수록 더 통통 튀어요 (MPC의 SWING과 같아요)"], ["자동 연주", "작업하면서 틀어 두는 BGM. 8〜24마디마다 장면이 바뀌어요. 피아노・일렉피아노 멜로디, 먹먹한 소리가 열리는 부분, 에코가 깊은 부분도 있어요. SHIFT＋MENU (또는 ⏭ 다음)로 다음 장면으로. 위에 같이 쳐도 돼요. 연주 중에는 MENU에 「AUTO」가 표시돼요. 멈출 때는 STOP 또는 MENU의 이 버튼"], ["사용법 영상", "이 화면 맨 위의 버튼. 중간에 멈추려면 오른쪽 위의 ✕"], ["MENU", "박자에 맞춰 빛나요 (밝은 것이 1박)"]], "d_intro": "rightHand 사용법을 소리와 함께 소개할게요", "d_loop": "왼쪽 두 줄은 「루프」. 누르면 다음 마디 처음부터 울려요", "d_wait": "깜빡이는 건 「다음 마디를 기다리는 중」이라는 표시", "d_bass": "베이스를 겹치고…", "d_keys": "일렉피아노도. 루프는 몇 개든 겹칠 수 있어요", "d_pads": "가운데 30개는 「패드」. 치는 순간 소리가 나요", "d_bank": "오른쪽 BANK A〜D로 패드 소리 묶음을 바꿔요", "d_bankB": "BANK B는 피아노. 멜로디도 칠 수 있어요", "d_repeat": "SHIFT를 누른 채 패드를 누르고 있으면 16분음표로 연타 (노트 리피트)", "d_mem": "MEM을 누르면 녹음. 2마디를 반복하면서 친 소리를 기억해요", "d_quant": "타이밍이 조금 어긋나도 16분음표에 맞춰 기록해요", "d_play": "다시 누르면 재생. 몇 번이든 겹쳐 녹음할 수 있어요", "d_stop": "STOP은 다음 마디에서 루프와 메모리를 한꺼번에 멈춰요", "d_now": "SHIFT＋루프는 기다리지 않고 바로 울려요 (박자는 어긋나지 않아요)", "d_fx": "SHIFT를 누르는 동안 기능이 바뀌는 버튼에 ▲. SHIFT＋BANK는 이펙트. A는 먹먹한 소리로", "d_echo": "C는 에코. 손을 떼면 원래대로 돌아와요", "d_tape": "마지막은 TAPE STOP. 테이프가 멈추듯 전부 멈춰요", "d_end": "MENU에는 자동 연주・녹음・템포와 스윙도 있어요. 자, 쳐 보세요!"}};
+let LANG=(()=>{try{const v=localStorage.getItem('righthand_lang');if(I18N[v])return v}catch(e){}
+  for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'])){const k=String(l).toLowerCase().slice(0,2);if(k==='ja'||k==='ko')return k;if(k==='en')return 'en'}return 'en'})();
+const tr=k=>(I18N[LANG]&&I18N[LANG][k]!=null?I18N[LANG][k]:I18N.en[k]);
+function applyLang(){document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));
+  document.querySelectorAll('[data-th]').forEach(e=>e.innerHTML=tr(e.dataset.th));
+  $('help').innerHTML=tr('help').map(([a,b])=>'<li><b>'+a+'</b>　'+b+'</li>').join('');
+  document.querySelectorAll('#langsel .rb').forEach(b=>b.classList.toggle('sel',b.dataset.lang===LANG))}
+applyLang();
+document.querySelectorAll('#langsel .rb').forEach(b=>b.addEventListener('click',()=>{LANG=b.dataset.lang;try{localStorage.setItem('righthand_lang',LANG)}catch(e){}
+  applyLang();showRec();showAuto();showBpm()}));
 
 /* ============================================================
    テンポと揺れ（MPC のスウィング）
@@ -697,7 +699,7 @@ function memPress(i){if(!live()||retempoBusy)return;const m=MEMS[i];
   else if(m.st==='rec')m.st=m.ev.length?'play':'empty'}
 let retempoBusy=false;
 const renderLoop=async l=>{l.buf=l.d.vinyl?vinylBuf():await rend(LOOP_LEN,l.d.fn,{loop:true,tail:2.5,level:l.d.lv})};
-async function applyBpm(b,sw){sw=sw||wantSw||SWING;if(retempoBusy||!(b>=60&&b<=140)||b===BPM&&sw===SWING)return;retempoBusy=true;showBpm('作り直し中…');
+async function applyBpm(b,sw){sw=sw||wantSw||SWING;if(retempoBusy||!(b>=60&&b<=140)||b===BPM&&sw===SWING)return;retempoBusy=true;showBpm(tr('retempo'));
   const was=loopSt.filter(l=>l.st==='on'||l.st==='queued'||l.st==='stopping'),wasM=MEMS.filter(m=>m.st==='play'||m.st==='rec').map(m=>[m,m.st]);
   if(live()){for(const l of loopSt)if(l.st!=='off')killLoop(l);for(const [m] of wasM){m.st='stop';m.stopAt=0}}
   reps.clear();SWING=sw;setTimes(b);try{localStorage.setItem('righthand_bpm',String(b));localStorage.setItem('righthand_swing',String(Math.round(sw*100)))}catch(e){}
@@ -710,7 +712,7 @@ async function applyBpm(b,sw){sw=sw||wantSw||SWING;if(retempoBusy||!(b>=60&&b<=1
 let wantSw=0;
 let wantBpm=0,bpmT=0,taps=[];
 function showBpm(msg){$('bpmv').textContent=wantBpm||BPM;$('bpmhead').textContent=BPM+' BPM · SWING '+Math.round(SWING*100)+'%';$('bpmst').textContent=msg||''}
-function setWant(b){wantBpm=Math.max(60,Math.min(140,Math.round(b)));showBpm(retempoBusy?'作り直し中…':'');clearTimeout(bpmT);bpmT=setTimeout(()=>applyBpm(wantBpm),700)}
+function setWant(b){wantBpm=Math.max(60,Math.min(140,Math.round(b)));showBpm(retempoBusy?tr('retempo'):'');clearTimeout(bpmT);bpmT=setTimeout(()=>applyBpm(wantBpm),700)}
 function memClear(i){const m=MEMS[i];m.ev=[];m.st='empty';m.stopAt=0;memSave()}
 let memSaveT=0;
 function memSave(){if(demo)return;clearTimeout(memSaveT);memSaveT=setTimeout(()=>{
@@ -848,7 +850,7 @@ function recStop(){if(!REC)return;const r=REC;REC=null;clearInterval(r.iv);try{r
   else download()}
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function showRec(){const on=!!REC,t=on?REC.frames/REC.sr:0;document.body.classList.toggle('rec',on);
-  $('recBtn').textContent=on?'■ 止めて保存':'● 録音';$('recBtn').classList.toggle('recon',on);$('recTime').textContent=on?mmss(t):'';updMenuSub()}
+  $('recBtn').textContent=on?tr('recStop'):tr('recStart');$('recBtn').classList.toggle('recon',on);$('recTime').textContent=on?mmss(t):'';updMenuSub()}
 function updMenuSub(){const sub=menuEl.querySelector('.sub');
   const t=REC?'● REC '+mmss(REC.frames/REC.sr):auto?'AUTO '+(auto.key?SECS[auto.key].name:''):'';if(sub.textContent!==t)sub.textContent=t}
 $('recBtn').addEventListener('click',()=>{if(REC)recStop();else{recStart();openMenu(false)}});
@@ -912,51 +914,58 @@ const padAt=(r,c)=>padEls[r*6+c].el,dAt=(r,c)=>BANKS[bank][r][c];
 function hitAt(r,c){const d=dAt(r,c);hitPad(d,padAt(r,c));recHit(d,AC.currentTime)}
 
 async function demoScript(){
-  say('rightHand の使い方を、音を出しながら紹介します');await dw(3000);
+  say(tr('d_intro'));await dw(3000);
   /* ループ */
-  say('左の2列は「ループ」。押すと、次の小節の頭から鳴りはじめます');await dw(1500);
+  say(tr('d_loop'));await dw(1500);
   await tap(loopEls[0],()=>toggleLoop(loopSt[0]));
-  say('点滅しているのは「次の小節を待っている」しるし');await toNextBar();await dw(BAR*1000*.6);
-  say('ベースを重ねて…');await tap(loopEls[3],()=>toggleLoop(loopSt[3]));await toNextBar();await dw(BAR*1000*.5);
-  say('エレピも。ループはいくつでも重ねられます');await tap(loopEls[4],()=>toggleLoop(loopSt[4]));await toNextBar();await dw(BAR*1000*.9);
+  say(tr('d_wait'));await toNextBar();await dw(BAR*1000*.6);
+  say(tr('d_bass'));await tap(loopEls[3],()=>toggleLoop(loopSt[3]));await toNextBar();await dw(BAR*1000*.5);
+  say(tr('d_keys'));await tap(loopEls[4],()=>toggleLoop(loopSt[4]));await toNextBar();await dw(BAR*1000*.9);
   /* パッド */
-  say('真ん中の30個は「パッド」。叩いた瞬間に鳴ります');
+  say(tr('d_pads'));
   for(const [r,c] of [[2,0],[4,0],[2,1],[4,1]]){await toNextBeat();await dw(BEAT*1000-420);await tap(padAt(r,c),()=>hitAt(r,c));await dw(BEAT*1000*.6)}
   await dw(600);
   /* BANK */
-  say('右の BANK A〜D で、パッドの音の組を切り替えます');await dw(1200);
+  say(tr('d_bank'));await dw(1200);
   await tap(bankEls[1],()=>{bank=1;labelPads()});await dw(500);
-  say('BANK B はピアノ。メロディーも弾けます');
+  say(tr('d_bankB'));
   for(const c of [3,4,2,0]){await toNextBeat();await tap(padAt(2,c),()=>hitAt(2,c));}
   await dw(BEAT*1000);await tap(bankEls[0],()=>{bank=0;labelPads()});await dw(700);
   /* ノートリピート */
-  say('SHIFT を押しながらパッドを押さえると、16分で連打（ノートリピート）');await dw(1200);
+  say(tr('d_repeat'));await dw(1200);
   await move(shiftEl,f2);fpress(f2);f2.classList.add('down');shiftPtr.add('demo');updShift();
   await move(padAt(0,4));f1.classList.add('down');startRepeat('demo',dAt(0,4),padAt(0,4));
   await dw(BAR*1000*1.1);reps.delete('demo');f1.classList.remove('down');
   shiftPtr.delete('demo');updShift();f2.classList.remove('down','show');await dw(800);
   /* メモリー */
-  say('MEM を押すと録音。2小節をくり返しながら、叩いた音を覚えます');await dw(1500);
+  say(tr('d_mem'));await dw(1500);
   memClear(0);await tap(memEls[0],()=>memPress(0));await dw(600);
-  say('少しくらいタイミングがずれても、16分にそろえて記録します');
+  say(tr('d_quant'));
   await toNextBar();const k0=Math.round((AC.currentTime-t0)/STEP);
   for(const [st,r,c,j] of [[0,4,0,.035],[6,4,1,-.03],[10,4,2,.03],[16,4,0,-.025],[22,4,1,.04],[26,4,3,-.03],[29,4,3,.02]]){
     const t=gridT(k0+st)+j;await untilTime(t-.38);await move(padAt(r,c));await untilTime(t);fpress();hitAt(r,c)}
   await toNextBar();
-  say('もう一度押すと再生。何周でも重ね録りできます');await tap(memEls[0],()=>memPress(0));
+  say(tr('d_play'));await tap(memEls[0],()=>memPress(0));
   await dw(LOOP_LEN*1000*1.05);
   /* STOP・SHIFT＋ループ・TAPE STOP */
-  say('STOP は、次の小節でループとメモリーをまとめて止めます');await dw(900);
+  say(tr('d_stop'));await dw(900);
   await tap(stopEl,()=>stopAll(false));await toNextBar();await dw(1200);
-  say('SHIFT＋ループなら、待たずにすぐ鳴ります（拍はずれません）');await dw(800);
+  say(tr('d_now'));await dw(800);
   await move(shiftEl,f2);f2.classList.add('down');shiftPtr.add('demo');updShift();
   await tap(loopEls[1],()=>toggleLoop(loopSt[1],true));await dw(350);
   await tap(loopEls[4],()=>toggleLoop(loopSt[4],true));await dw(350);
   await tap(loopEls[6],()=>toggleLoop(loopSt[6],true));
   shiftPtr.delete('demo');updShift();f2.classList.remove('down','show');await dw(BAR*1000*1.2);
-  say('最後は TAPE STOP。テープが止まるように、全部を止めます');await dw(900);
+  /* SHIFT＋BANK のエフェクト */
+  say(tr('d_fx'));await move(shiftEl,f2);fpress(f2);f2.classList.add('down');shiftPtr.add('demo');updShift();await dw(1200);
+  await move(bankEls[0]);fpress();f1.classList.add('down');fxOn(0);bankEls[0].classList.add('fx');await dw(BAR*1000*1.3);
+  fxOff(0);bankEls[0].classList.remove('fx');f1.classList.remove('down');await dw(500);
+  say(tr('d_echo'));await move(bankEls[2]);fpress();f1.classList.add('down');fxOn(2);bankEls[2].classList.add('fx');await dw(BAR*1000*1.1);
+  fxOff(2);bankEls[2].classList.remove('fx');f1.classList.remove('down');
+  shiftPtr.delete('demo');updShift();f2.classList.remove('down','show');await dw(BAR*1000*.8);
+  say(tr('d_tape'));await dw(900);
   await tap(padAt(4,5),()=>tapeStop());await dw(1800);
-  say('テンポやタイミング補正の細かさは MENU で変えられます。さあ、叩いてみよう！');await move(menuEl);await dw(4200)}
+  say(tr('d_end'));await move(menuEl);await dw(4200)}
 
 async function runDemo(){if(demo||!ready)return;audioCheck();if(!live())return;autoEnd();
   demo={stop:false,timers:[],snap:MEMS.map(m=>m.ev.slice()),bank};
@@ -965,6 +974,7 @@ async function runDemo(){if(demo||!ready)return;audioCheck();if(!live())return;a
   endDemo()}
 function endDemo(){if(!demo)return;const d=demo;d.stop=true;d.timers.forEach(clearTimeout);demo=null;
   reps.delete('demo');shiftPtr.delete('demo');updShift();
+  for(const i of [0,2])if(bankEls[i].classList.contains('fx')){fxOff(i);bankEls[i].classList.remove('fx')}
   if(live())stopAll(true);
   MEMS.forEach((m,i)=>{m.ev=d.snap[i];m.st=m.ev.length?'stop':'empty';m.stopAt=0});memSave();   // メモリーは始める前に戻す
   bank=d.bank;labelPads();
@@ -1041,7 +1051,7 @@ function autoTick(){const a=auto;if(!a||!live()||retempoBusy)return;const now=AC
   a.q=a.q.filter(e=>{if(e.t<now+.1){if(e.t>now-.05)hitPad(e.d,null,e.t);return false}return true})}
 function showAuto(){const on=!!auto;document.body.classList.toggle('auto',on);menuEl.classList.toggle('shf',on);
   updMenuSub();
-  $('autoBtn').innerHTML=on?'■ 自動演奏を止める':'▶ 自動演奏<small>一緒に叩ける</small>'}
+  $('autoBtn').innerHTML=on?tr('autoStop'):tr('autoBtn')}
 function autoStart(){if(auto||demo||!ready)return;audioCheck();if(!live())return;
   const fresh=!clockOn();if(fresh)t0=AC.currentTime+.15;
   auto={q:[],pos:0,len:0,key:null,fresh,t0,nextT:fresh?t0:nextBar(AC.currentTime+.35),iv:setInterval(autoTick,25)};
@@ -1083,9 +1093,8 @@ const APPS_ICON = [
 ];
 {const c=$('appsBtn').querySelector('canvas').getContext('2d');c.fillStyle='#6e7076';   // 暗いグレー
   APPS_ICON.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch==='#')c.fillRect(x,y,1,1)}))}
-const APPS_MSG={ja:'アプリ一覧に移動します。\nこのゲームを離れますがよろしいですか？',en:'This will take you to the app list.\nDo you want to leave this game?'};
-const LANG=(navigator.language||'en').toLowerCase().startsWith('ja')?'ja':'en';
-function appsOpen(){$('appsMsg').textContent=APPS_MSG[LANG];$('appsOv').classList.add('on');$('appsNo').focus()}   // 誤操作を防ぐため No に
+
+function appsOpen(){$('appsMsg').textContent=tr('apps');$('appsOv').classList.add('on');$('appsNo').focus()}   // 誤操作を防ぐため No に
 function appsClose(){$('appsOv').classList.remove('on');$('appsBtn').focus()}
 $('appsBtn').addEventListener('click',appsOpen);
 $('appsYes').addEventListener('click',()=>{location.href='https://daisuqe.github.io/'});
