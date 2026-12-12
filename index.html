@@ -218,7 +218,7 @@ body.port.ccw #app{padding:max(6px,env(safe-area-inset-left)) max(8px,env(safe-a
       <li><b>SHIFT＋BANK</b>　押さえている間だけエフェクト。A＝こもる　B＝細く　C＝エコー　D＝ラジオ</li>
       <li><b>録音（WAV）</b>　● 録音で開始（最長5分）。演奏中は MENU に ● REC。MENU を開いて ■ で止めると保存</li>
       <li><b>スウィング</b>　50＝まっすぐ。大きいほど跳ねる（MPC の SWING と同じ）</li>
-      <li><b>自動演奏</b>　作業中に流しておける BGM。16小節ごとにループを1つずつ入れ替えて、ゆっくり流れが変わる。SHIFT＋MENU（または ⏭ 次へ）で次の場面へ。上に重ねて叩いてもOK。演奏中は MENU に「AUTO」と出る。止めるのは STOP か、MENU のこのボタン</li>
+      <li><b>自動演奏</b>　作業中に流しておける BGM。8〜24小節ごとに場面が変わる。ピアノやエレピのメロディー、こもった音から開く所、エコーの深い所もある。SHIFT＋MENU（または ⏭ 次へ）で次の場面へ。上に重ねて叩いてもOK。演奏中は MENU に「AUTO」と出る。止めるのは STOP か、MENU のこのボタン</li>
       <li><b>使い方ムービー</b>　この画面のいちばん上のボタン。途中で止めるときは右上の ✕</li>
       <li><b>MENU</b>　拍に合わせて光る（明るいのが1拍目）</li>
     </ul>
@@ -814,11 +814,12 @@ function fxOn(i){if(!FX)return;const t=AC.currentTime,tc=BEAT/3;fxHeld.add(i);
   if(i===1)FX.hp.frequency.setTargetAtTime(1600,t,tc);                      // 細く
   if(i===2){FX.dly.delayTime.setValueAtTime(BEAT*.75,t);FX.send.gain.setTargetAtTime(.7,t,.02)}   // エコー（付点8分）
   if(i===3){FX.lp.frequency.setTargetAtTime(2600,t,.03);FX.hp.frequency.setTargetAtTime(800,t,.03)}}   // ラジオ
+const FXB={lp:20000,send:0};                                            // 何も押していないときの値（自動演奏が変える）
 function fxOff(i){if(!FX)return;const t=AC.currentTime;fxHeld.delete(i);
-  const lpOn=fxHeld.has(0)?380:fxHeld.has(3)?2600:20000,hpOn=fxHeld.has(1)?1600:fxHeld.has(3)?800:10;
+  const lpOn=fxHeld.has(0)?380:fxHeld.has(3)?2600:FXB.lp,hpOn=fxHeld.has(1)?1600:fxHeld.has(3)?800:10;
   if(i===0||i===3)FX.lp.frequency.setTargetAtTime(lpOn,t,.06);
   if(i===1||i===3)FX.hp.frequency.setTargetAtTime(hpOn,t,.06);
-  if(i===2)FX.send.gain.setTargetAtTime(0,t,.02)}                           // エコーの残りは自然に消える
+  if(i===2)FX.send.gain.setTargetAtTime(FXB.send,t,.02)}                    // エコーの残りは自然に消える
 
 /* ============================================================
    録音：最後の音（コンプの後ろ）をそのまま WAV にする
@@ -975,17 +976,22 @@ $('demoBtn').addEventListener('click',()=>{openMenu(false);runDemo()});
    声ネタやフィルはたまにだけ。上に重ねて叩いてもいい。SHIFT＋MENU で次の場面へ
    ============================================================ */
 const padBy=n=>BANKS.flat(2).find(d=>d.n===n);
-const SEC_LEN=16;
 const DRUMS=[0,1];
+/* 場面：loops＝鳴らすループ、len＝長さ（小節。複数なら選ぶ）、mel＝ループの上で弾く楽器、
+   filter＝こもった音から開く [始め, 終わり]（Hz）、lp＝ずっと少しこもらせる、echo＝エコーの深さ */
 const SECS={                                          // ループ番号：0 DRUMS1 1 DRUMS2 2 PERC 3 BASS 4 KEYS 5 PIANO 6 VOX 7 PAD 8 VINYL
-  intro:{name:'INTRO',loops:[8,4],next:['warm']},
-  warm:{name:'WARM',loops:[8,4,7,3],next:['beat']},
-  beat:{name:'BEAT',loops:[8,0,3,4],next:['layer','piano','shaker']},
-  layer:{name:'LAYER',loops:[8,0,3,4,7],next:['beat','pianoPad','float']},
-  piano:{name:'PIANO',loops:[8,0,3,5],next:['pianoPad','beat']},
-  pianoPad:{name:'PIANO',loops:[8,0,3,5,7],next:['layer','float']},
-  shaker:{name:'SHAKER',loops:[8,0,2,3,4],next:['beat','layer']},
-  float:{name:'FLOAT',loops:[8,7,5],next:['warm','piano']}};
+  intro:{name:'INTRO',loops:[8,4],len:[8],next:['warm']},
+  warm:{name:'WARM',loops:[8,4,7,3],len:[16],lp:5000,next:['rise','beat']},
+  rise:{name:'RISE',loops:[8,0,3,4,7],len:[8],filter:[420,20000],next:['layer','beat']},
+  beat:{name:'BEAT',loops:[8,0,3,4],len:[16,24],next:['layer','piano','solo','alt']},
+  layer:{name:'LAYER',loops:[8,0,3,4,7],len:[16,24],next:['solo','pianoPad','dub','beat']},
+  piano:{name:'PIANO',loops:[8,0,3,5],len:[16],next:['pianoPad','solo','beat']},
+  pianoPad:{name:'PIANO',loops:[8,0,3,5,7],len:[16,24],next:['layer','float','dub']},
+  solo:{name:'SOLO',loops:[8,0,3,4],len:[16],mel:'PIANO',next:['layer','float','beat']},
+  alt:{name:'ALT',loops:[8,1,3,7],len:[16],next:['ep','beat']},
+  ep:{name:'EP',loops:[8,1,3,4],len:[16],mel:'EP',next:['beat','float','layer']},
+  dub:{name:'DUB',loops:[8,0,3,7],len:[8,16],echo:.3,next:['beat','float']},
+  float:{name:'FLOAT',loops:[8,7,5],len:[8,16],lp:2800,mel:'EP',sparse:true,next:['rise','warm','piano']}};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const rare=p=>Math.random()<p;
 let auto=null;
@@ -995,16 +1001,39 @@ function autoLoops(set,at){loopSt.forEach((l,i)=>{if(!l.buf)return;const want=se
     else if(l.st==='stopping'&&!l.committed){l.st='on';l.stopAt=0;unfade(l)}}
   else if(l.st==='queued')killLoop(l);
   else if(l.st==='on'){if(soft){const g=l.g.gain;g.cancelScheduledValues(at);g.setValueAtTime(1,at);g.linearRampToValueAtTime(0,at+BAR);l.fade=true;l.stopAt=at+BAR}else l.stopAt=at;l.st='stopping'}})}
-function planBar(T){const a=auto,b=a.bar%SEC_LEN,last=b===SEC_LEN-1;
-  const at=(st,n)=>{const d=padBy(n);if(!d)return;const t=st==='rev'?T+BAR-1.3:T+st*STEP+(st%2?SW:0);a.q.push({t,d})};
-  if(b===0){const prev=a.key;let k=prev?pick(SECS[prev].next):(a.fresh?'intro':'beat');
-    a.key=k;a.skipTo=false;autoLoops(SECS[k].loops,T);showAuto()}
+/* 音色：場面ごとにフィルターとエコーをゆっくり変える */
+function autoTone(sc,T,len){if(!FX)return;const f=FX.lp.frequency,cur=Math.max(30,f.value);
+  f.cancelScheduledValues(T);f.setValueAtTime(cur,T);
+  if(sc.filter){f.exponentialRampToValueAtTime(sc.filter[0],T+BAR*.5);f.exponentialRampToValueAtTime(sc.filter[1],T+len*BAR);FXB.lp=sc.filter[1]}
+  else{const to=sc.lp||20000;f.exponentialRampToValueAtTime(to,T+BAR*2);FXB.lp=to}
+  const e=sc.echo||0;FX.dly.delayTime.setValueAtTime(BEAT*.75,T);FX.send.gain.setTargetAtTime(e,T,BAR*.5);FXB.send=e}
+function autoToneOff(){if(!FX)return;const t=AC.currentTime,f=FX.lp.frequency;f.cancelScheduledValues(t);f.setValueAtTime(Math.max(30,f.value),t);
+  f.exponentialRampToValueAtTime(20000,t+.6);FX.send.gain.setTargetAtTime(0,t,.1);FXB.lp=20000;FXB.send=0}
+/* メロディー：F マイナーの6音で短いフレーズを作り、少しずつ変えながらくり返す。
+   1小節目の和音は D♭M9、2小節目は Cm11（ループに合わせる）。Cm の上では A♭ を避ける */
+const NOTES=['F','A♭','B♭','C','E♭','F↑'];
+const RHY=[[0,3,6,10,16,22],[2,4,8,18,20,26],[0,6,12,16,19,24],[4,7,10,14,20,24],[0,8,11,16,24]];
+function newMotif(){const st=pick(RHY);let d=pick([3,4,2]);return st.map(x=>{const n={st:x,d};d=Math.max(0,Math.min(5,d+pick([-1,-1,1,1,-2,0])));return n})}
+function planMel(a,sc,T){const barNo=Math.round((T-t0)/BAR),half=((barNo%2)+2)%2;
+  if(half===0){a.blk++;                                      // 2小節ごとに：弾くか休むか、少し変えるか
+    a.play=a.blk%2===1?!(sc.sparse&&rare(.4)):rare(.25);
+    if(a.play&&a.motif&&rare(.4)){const m=a.motif.map(n=>({...n}));const k=m.length-1-Math.floor(Math.random()*2);m[k].d=Math.max(0,Math.min(5,m[k].d+pick([-1,1])));a.motif=m}}
+  if(!a.play||!a.motif)return;
+  for(const n of a.motif){if(Math.floor(n.st/16)!==half)continue;
+    let d=n.d;if(half===1&&d===1)d=pick([0,2]);                    // Cm の上では A♭ を B♭ か F に
+    const st=n.st%16,d2=padBy(sc.mel+'\n'+NOTES[d]);if(d2)a.q.push({t:T+st*STEP+(st%2?SW:0)+(Math.random()-.5)*.012,d:d2})}}
+function planBar(T){const a=auto;
+  if(a.pos>=a.len){const prev=a.key;let k=prev?pick(SECS[prev].next):(a.fresh?'intro':'beat');
+    const sc=SECS[k];a.key=k;a.len=pick(sc.len);a.pos=0;a.motif=sc.mel?newMotif():null;a.play=false;a.blk=0;
+    autoLoops(sc.loops,T);autoTone(sc,T,a.len);showAuto()}
+  const sc=SECS[a.key],last=a.pos===a.len-1;
+  if(sc.mel&&a.pos>=1)planMel(a,sc,T);                            // 入ってすぐは弾かない
   /* 飾りはほんの少しだけ：ドラムが戻る直前の逆再生シンバルと、まれなベル */
-  if(last&&a.key==='float'&&rare(.5))at('rev','REV\nCYM');
-  if(b%4===2&&rare(.04))at(8,pick(['TRIANGLE','BELL']));
-  a.bar++}
+  if(last&&!sc.loops.includes(0)&&!sc.loops.includes(1)&&rare(.5)){const d=padBy('REV\nCYM');if(d)a.q.push({t:T+BAR-1.3,d})}
+  if(!sc.mel&&a.pos%4===2&&rare(.04)){const d=padBy(pick(['TRIANGLE','BELL']));if(d)a.q.push({t:T+8*STEP,d})}
+  a.pos++}
 /* 次の場面へ：次の小節の頭から切り替える */
-function autoNext(){if(!auto)return;auto.bar=Math.ceil(auto.bar/SEC_LEN)*SEC_LEN;auto.skipTo=true;flash(menuEl)}
+function autoNext(){if(!auto)return;auto.pos=auto.len;flash(menuEl)}
 function autoTick(){const a=auto;if(!a||!live()||retempoBusy)return;const now=AC.currentTime;
   if(a.t0!==t0){a.t0=t0;a.q=[];a.nextT=nextBar(now+.2)}           // BPM を変えたとき：次の小節から続ける
   if(a.nextT<now+.05)a.nextT=nextBar(now+.35);                      // 画面が裏にあって遅れたとき
@@ -1015,9 +1044,9 @@ function showAuto(){const on=!!auto;document.body.classList.toggle('auto',on);me
   $('autoBtn').innerHTML=on?'■ 自動演奏を止める':'▶ 自動演奏<small>一緒に叩ける</small>'}
 function autoStart(){if(auto||demo||!ready)return;audioCheck();if(!live())return;
   const fresh=!clockOn();if(fresh)t0=AC.currentTime+.15;
-  auto={q:[],bar:0,key:null,fresh,t0,nextT:fresh?t0:nextBar(AC.currentTime+.35),iv:setInterval(autoTick,25)};
+  auto={q:[],pos:0,len:0,key:null,fresh,t0,nextT:fresh?t0:nextBar(AC.currentTime+.35),iv:setInterval(autoTick,25)};
   showAuto();autoTick()}
-function autoEnd(){if(!auto)return;clearInterval(auto.iv);auto=null;showAuto()}
+function autoEnd(){if(!auto)return;clearInterval(auto.iv);auto=null;autoToneOff();showAuto()}
 $('autoNext').addEventListener('click',()=>{openMenu(false);autoNext()});
 $('autoBtn').addEventListener('click',()=>{openMenu(false);if(auto){autoEnd();stopAll(false)}else autoStart()});
 
