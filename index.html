@@ -41,16 +41,6 @@ html,body{height:100%;background:#0c0c0d;color:#ddd;overflow:hidden;
 #lgrid{grid-template-columns:repeat(2,var(--s))}
 #pgrid{grid-template-columns:repeat(6,var(--s))}
 #cgrid{grid-template-columns:repeat(2,var(--s));position:relative}
-#songpop{display:none;position:absolute;left:0;top:0;width:0;height:0;z-index:20;pointer-events:none}#songpop.on{display:block}
-#songpop .sb{--c:159 208 255;pointer-events:auto;position:absolute;width:var(--s);height:var(--s);border-radius:calc(var(--s)*.1);
-  background:linear-gradient(rgb(var(--c) / .16),rgb(var(--c) / .16)),rgba(16,18,24,.96);
-  box-shadow:inset 0 0 0 2px rgb(var(--c) / .6),0 0 calc(var(--s)*.2) rgba(0,0,0,.7);color:rgb(var(--c));
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*.03)}
-#songpop .sb b{font-weight:900;font-size:calc(var(--s)*.36);line-height:1}
-#songpop .sb i{font-style:normal;font-weight:800;font-size:max(9px,calc(var(--s)*.17));letter-spacing:.04em;line-height:1}
-#songpop .sb i.long{font-size:calc(var(--s)*.145);letter-spacing:0;transform:scaleX(.82)}
-#songpop .sb.cur{background:linear-gradient(rgb(var(--c) / .34),rgb(var(--c) / .34)),rgba(16,18,24,.96)}
-#songpop .sb.hot{background:rgb(var(--c));color:#0d1016}
 .mem .sub{left:9%;right:auto;color:rgb(var(--c) / .9)}
 .mem.on .sub{color:rgba(0,0,0,.6)}
 .mem.rec{animation:recb .68s steps(2,jump-none) infinite}
@@ -85,6 +75,10 @@ html,body{height:100%;background:#0c0c0d;color:#ddd;overflow:hidden;
 @keyframes blink2{from{background:linear-gradient(rgb(var(--c) / .62),rgb(var(--c) / .62)),#2a2b2e}to{background:linear-gradient(rgb(var(--c) / .2),rgb(var(--c) / .2)),#2a2b2e}}
 .prog{position:absolute;left:9%;bottom:7%;height:max(2px,6%);width:calc(82% * var(--p,0));border-radius:2px;background:rgba(0,0,0,.55);display:none}
 .pad.on .prog,.pad.stopping .prog{display:block}
+.playing-number{position:absolute;right:6%;top:5%;font-size:calc(var(--s)*.27);line-height:1;font-weight:900;
+  color:rgb(var(--c));color:color-mix(in srgb,rgb(var(--c)) 32.5%,white);text-shadow:0 0 3px #000,0 0 6px rgb(var(--c) / .6);pointer-events:none}
+#lgrid .pad.other:not(.shiftkey) .lb{font-size:calc(var(--s)*.155);transform:scaleX(.87);transform-origin:left top}
+.pad.other .prog{display:block;background:rgb(var(--c) / .72)}
 .pad.shiftkey{--c:235 235 235}
 /* 楽器の絵（24×24 の2値）。色は文字とボタンの間 */
 .ic{position:absolute;left:8%;bottom:7%;width:47.5%;height:47.5%;background:rgb(var(--c) / .42);pointer-events:none;
@@ -104,6 +98,7 @@ body.shift .ctl.menu.shf .sub{opacity:0}
 body.shift .pad:not(.shf):not(.shiftkey){opacity:.4}
 .pad.shiftkey .lb{font-size:max(9.6px,calc(var(--s)*.192))}
 /* 2割大きくすると入りきらない文字（SCRATCH など）だけ、元の大きさに戻す */
+#lgrid .pad:not(.shiftkey) .lb{font-size:calc(var(--s)*.18)}
 .pad .lb.fit{font-size:max(8px,calc(var(--s)*.15))}
 .ctl .lb.fit,.pad.shiftkey .lb.fit{font-size:max(8px,calc(var(--s)*.16))}
 body.shift .pad.shiftkey{transition:none;background:linear-gradient(#f2f2f2,#cfcfcf);box-shadow:0 0 calc(var(--s)*.3) rgba(255,255,255,.5)}
@@ -136,6 +131,13 @@ body.shift .pad.shiftkey .lb{color:#111}
 .mhead .bpm{font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#9fd0ff}
 .vol{display:flex;align-items:center;gap:10px;font:700 11px system-ui;letter-spacing:.1em;color:#9fd0ff;margin:4px 0 8px}
 .vol input{flex:1;accent-color:#9fd0ff;touch-action:auto}
+#genres{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:12px}
+#genres button{position:relative;min-width:0;border:1px solid rgb(var(--c) / .23);border-radius:6px;
+  color:rgb(var(--c));background:rgb(var(--c) / .09);min-height:46px;cursor:pointer;
+  font:700 clamp(9px,2.9vw,12px)/1.15 Arial,sans-serif}
+#genres button[aria-pressed="true"],#genres button:active{color:#101114;background:rgb(var(--c))}
+#genres button.pending{outline:2px solid rgb(var(--c));outline-offset:1px}
+@media(max-width:360px){#genres{gap:3px}}
 .mbox ul{list-style:none;margin:0 0 10px}
 .mbox li{padding:3px 0;border-bottom:1px solid #222}
 .mbox li b{color:#fff;display:inline-block;min-width:118px}
@@ -197,7 +199,10 @@ body.demo #demoX.lower{top:auto;bottom:8px}
   background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.25);color:#ddd;font:700 12px system-ui}
 body.demo #demoX{display:block}
 body.demo #finger{z-index:21}
-body.demo #songpop .sb{pointer-events:none}
+#menu #cap{bottom:8px;font-size:14px;max-width:75%}
+#menu #demoX{right:8px;top:8px;bottom:auto}
+#menu #finger{width:28px;height:28px;left:50%;top:50%;margin:-14px}
+body.demo #menu .mbox{pointer-events:none}
 .mclose{margin:0 auto;width:120px;height:34px;border-radius:6px;background:#2c2e33;color:#fff;font:700 13px/34px system-ui;text-align:center;letter-spacing:.1em}
 .mclose:active{background:#45474d}
 /* 縦画面：#app を回すので、ノッチなどの余白も回した向きに合わせる */
@@ -224,6 +229,8 @@ body.port.ccw #app{padding:max(6px,env(safe-area-inset-left)) max(8px,env(safe-a
     <div class="mhead"><span class="big"><i>r</i><i>i</i><i>g</i><i>h</i><i>t</i><b>H</b><i>a</i><i>n</i><i>d</i></span><span class="bpm" id="bpmhead"></span></div>
     <div class="mrow"><div class="mdemo" id="demoBtn" data-th="demoBtn">▶ 使い方ムービー<small>音が出ます</small></div><div class="mdemo auto" id="autoBtn">▶ 自動演奏<small>一緒に叩ける</small></div><div class="mdemo auto next" id="autoNext" data-t="next">⏭ 次へ</div></div>
     <label class="vol">VOLUME <input type="range" id="vol" min="0" max="100" value="80"></label>
+    <div hidden id="genreLabel" data-t="genre">ジャンル</div>
+    <div id="genres" role="group" aria-labelledby="genreLabel"></div>
     <div class="rot"><span data-t="rot">縦画面のとき</span><div class="rb" id="rotR" data-t="rotR">右回り ↻</div><div class="rb" id="rotL" data-t="rotL">左回り ↺</div></div>
     <div class="rot"><span>BPM</span><div class="rb" data-d="-5">−5</div><div class="rb" data-d="-1">−1</div><b id="bpmv" class="bpmv">88</b><div class="rb" data-d="1">+1</div><div class="rb" data-d="5">+5</div><div class="rb" id="tap">TAP</div></div>
     <div class="bpmst" id="bpmst"></div>
@@ -253,7 +260,7 @@ const $=id=>document.getElementById(id);
 /* ============================================================
    ことば：日本語・英語・韓国語。初めは OS の言語（それ以外は英語）。MENU のいちばん下で切り替え
    ============================================================ */
-const I18N={"ja": {"demoX": "✕ 終了", "demoBtn": "▶ 使い方ムービー<small>音が出ます</small>", "autoBtn": "▶ 自動演奏<small>一緒に叩ける</small>", "autoStop": "■ 自動演奏を止める", "next": "⏭ 次へ", "rot": "縦画面のとき", "rotR": "右回り ↻", "rotL": "左回り ↺", "swing": "スウィング", "rec": "録音（WAV）", "recStart": "● 録音", "recStop": "■ 止めて保存", "quant": "メモリーの補正", "icons": "ボタンの絵", "show": "あり", "hide": "なし", "metro": "録音中のクリック（ループが鳴っていない時）", "lang": "Language", "retempo": "作り直し中…", "apps": "アプリ一覧に移動します。\nこのゲームを離れますがよろしいですか？", "help": [["▲", "SHIFT を押している間、働きが変わるボタンに ▲ が出る"], ["LOOP", "押す＝次の小節の頭で ON・OFF"], ["SHIFT＋LOOP", "すぐに ON・OFF（拍はずれない）"], ["SHIFT＋パッド", "押さえている間、16分で連打"], ["BANK A〜D", "パッド30個の音の組を切り替え"], ["MEM 1〜4", "押す＝録音（2小節をくり返し重ね録り）→ もう一度押す＝再生。中身は閉じても残る<br>再生中に押す＝また重ね録り ／ SHIFT＋押す＝ミュート・戻す ／ 長押し＝消す"], ["STOP", "次の小節でループとメモリーを全部止める（SHIFT＋で すぐ）"], ["SHIFT＋BANK", "押さえている間だけエフェクト。A＝こもる　B＝細く　C＝エコー　D＝ラジオ"], ["録音（WAV）", "● 録音で開始（最長5分）。演奏中は MENU に ● REC。MENU を開いて ■ で止めると保存"], ["スウィング", "50＝まっすぐ。大きいほど跳ねる（MPC の SWING と同じ）"], ["自動演奏", "作業中に流しておける BGM。8〜24小節ごとに場面が変わる。ピアノやエレピのメロディー、こもった音から開く所、エコーの深い所もある。自動演奏中は MEM 1・2 が曲の切り替え（次の曲・前の曲）、MEM 3・4 が場面の切り替え（番号が1つ先・1つ前）になる。曲は5曲あり、キー・テンポ・ドラムが違う（MENU を押したまま指を動かすと選べる：左 1・左下 2・下 3・右下 4・右 5。手で遊ぶときも、鳴っているループが次の小節でその曲に変わる）。しばらく流すと次の曲へ。MENU には「曲-場面」の番号が出る（場面は 12 の次が 1）。SHIFT＋MENU や ⏭ 次へ でも次へ進める。上に重ねて叩いてもOK。演奏中は MENU に「AUTO」と出る。止めるのは STOP か、MENU のこのボタン"], ["使い方ムービー", "この画面のいちばん上のボタン。途中で止めるときは右上の ✕"], ["MENU", "拍に合わせて光る（明るいのが1拍目）"]], "d_intro": "白い丸が指の動きです。まずは音を重ねてみましょう。", "d_loop": "左上の DRUMS 1 をタップ。ドラムがくり返し鳴ります。", "d_bass": "左の BASS をタップ。点滅が終わるとベースが加わります。", "d_keys": "KEYS で和音を重ねます。もう一度押すと和音だけ止まります。", "d_pads": "中央のボタンが「パッド」です。叩くとすぐに鳴ります。", "d_bank": "右の BANK B を押すと、中央のパッドの音が変わります。", "d_bankB": "上から3段目がピアノです。順に叩いてメロディーを弾きます。", "d_repeat": "BANK A に戻ります。SHIFT と HAT を押し続けると連打できます。", "d_mem": "空いている MEM をタップ。赤く点滅したら録音中です。", "d_record": "いちばん下のパッドで、声とスクラッチを録音します。", "d_play": "もう一度 MEM 1 をタップ。今の演奏が2小節ずつくり返されます。", "d_stop": "右上の STOP で、次の小節の頭に全部止まります。", "d_now": "SHIFT を押しながら左のループを押すと、すぐに音が加わります。", "d_fx": "SHIFT で機能が変わるボタンには ▲ が付きます。", "d_low": "SHIFT と BANK A を一緒に押すと、音がこもります。", "d_echo": "SHIFT を押したまま BANK C を押すと、やまびこのように響きます。", "d_tape": "中央の右下にある TAPE STOP で、音がゆっくり止まります。", "d_end": "今度はあなたの番です。MENU から好きな曲を選んでみましょう。", "d_song": "最後は曲選び。右上の MENU を長押しすると、5曲が並びます。", "d_flick": "指を滑らせて曲を選びます。今回は真下の「3 REGGAETON」へ。", "d_release": "指を離すと曲が決まります。DRUMS 1 で聴いてみましょう。"}, "en": {"demoX": "✕ Exit", "demoBtn": "▶ How to play<small>with sound</small>", "autoBtn": "▶ Auto play<small>jam along</small>", "autoStop": "■ Stop auto play", "next": "⏭ Next", "rot": "Portrait", "rotR": "Right ↻", "rotL": "Left ↺", "swing": "Swing", "rec": "Record (WAV)", "recStart": "● REC", "recStop": "■ Stop & save", "quant": "Quantize", "icons": "Button icons", "show": "On", "hide": "Off", "metro": "Click while recording (when no loop plays)", "lang": "Language", "retempo": "Rebuilding…", "apps": "This will take you to the app list.\nDo you want to leave this game?", "help": [["▲", "While SHIFT is held, ▲ marks buttons that do something else"], ["LOOP", "Tap = on/off at the start of the next bar"], ["SHIFT＋LOOP", "On/off right away (stays in time)"], ["SHIFT＋PAD", "Hold for 16th-note repeat"], ["BANK A–D", "Switch the set of 30 pad sounds"], ["MEM 1–4", "Tap = record (loops 2 bars so you can overdub) → tap again = play. Kept after you close the app<br>Tap while playing = overdub again / SHIFT＋tap = mute・unmute / hold = clear"], ["STOP", "Stops all loops and memories at the next bar (SHIFT＋ for right away)"], ["SHIFT＋BANK", "Effect while held. A = muffled　B = thin　C = echo　D = radio"], ["Record (WAV)", "Start with ● REC (up to 5 min). MENU shows ● REC while recording. Open MENU and tap ■ to stop and save"], ["Swing", "50 = straight. Higher = bouncier (same as MPC SWING)"], ["Auto play", "Background music while you work. The scene changes every 8–24 bars: piano and EP melodies, a muffled sound that opens up, deep echo. During auto play, MEM 1 and 2 switch songs (next / previous) and MEM 3 and 4 switch scenes (next / previous number). There are 5 songs with different keys, tempos and drums (hold MENU and slide to pick one: left 1, down-left 2, down 3, down-right 4, right 5; when you play by hand, the playing loops change to that song at the next bar); after a while it moves to the next song. MENU shows “song-scene” (after scene 12 comes scene 1). SHIFT＋MENU or ⏭ Next also skip ahead. Play along on top. MENU shows “AUTO” while it plays. Stop it with STOP or this button in MENU"], ["How to play", "The button at the top of this screen. To stop it midway, tap ✕ at the top right"], ["MENU", "Flashes with the beat (brighter = beat 1)"]], "d_intro": "Follow the white circles to build a beat.", "d_loop": "Tap DRUMS 1 at the top left. The beat repeats.", "d_bass": "Tap BASS on the left. When it stops blinking, the bass joins in.", "d_keys": "Tap KEYS to add chords. Tap it again to stop just the chords.", "d_pads": "Tap any pad in the middle to play a sound right away.", "d_bank": "Tap BANK B on the right to change the sounds on the pads.", "d_bankB": "Play a melody on the piano pads in the third row.", "d_repeat": "Back in BANK A, hold SHIFT and HAT together for a rapid beat.", "d_mem": "Tap an empty slot like MEM 1. Red flashes mean you’re recording.", "d_record": "Listen to the voices and scratches on the bottom row.", "d_play": "Tap MEM 1 again. Listen as those two bars repeat.", "d_stop": "Tap STOP at the top right. Everything stops at the next bar.", "d_now": "Hold SHIFT and tap a loop on the left to add it immediately.", "d_fx": "Hold SHIFT. A ▲ marks buttons that change function.", "d_low": "Hold BANK A with SHIFT to muffle the sound.", "d_echo": "Keep holding SHIFT and press BANK C to hear an echo.", "d_tape": "Tap TAPE STOP at the bottom right of the pads to slow to a stop.", "d_end": "Your turn! Slide from MENU to pick a song.", "d_song": "Hold MENU at the top right to see all five songs.", "d_flick": "Slide your finger to a song without lifting it. Try 3 REGGAETON just below MENU.", "d_release": "Lift your finger to select the song. Tap DRUMS 1 to hear it."}, "ko": {"demoX": "✕ 종료", "demoBtn": "▶ 사용법 영상<small>소리가 나요</small>", "autoBtn": "▶ 자동 연주<small>같이 칠 수 있어요</small>", "autoStop": "■ 자동 연주 멈추기", "next": "⏭ 다음", "rot": "세로 화면일 때", "rotR": "오른쪽 ↻", "rotL": "왼쪽 ↺", "swing": "스윙", "rec": "녹음 (WAV)", "recStart": "● 녹음", "recStop": "■ 멈추고 저장", "quant": "메모리 보정", "icons": "버튼 그림", "show": "표시", "hide": "숨김", "metro": "녹음 중 클릭 (루프가 없을 때)", "lang": "Language", "retempo": "다시 만드는 중…", "apps": "앱 목록으로 이동합니다.\n이 게임을 나가시겠습니까?", "help": [["▲", "SHIFT를 누르는 동안 기능이 바뀌는 버튼에 ▲가 표시돼요"], ["LOOP", "누르기 = 다음 마디 처음에 ON・OFF"], ["SHIFT＋LOOP", "바로 ON・OFF (박자는 어긋나지 않아요)"], ["SHIFT＋패드", "누르고 있는 동안 16분음표로 연타"], ["BANK A〜D", "패드 30개의 소리 묶음을 바꿔요"], ["MEM 1〜4", "누르기 = 녹음 (2마디를 반복하며 겹쳐 녹음) → 다시 누르기 = 재생. 앱을 닫아도 남아요<br>재생 중 누르기 = 다시 겹쳐 녹음 / SHIFT＋누르기 = 음소거・해제 / 길게 누르기 = 지우기"], ["STOP", "다음 마디에서 루프와 메모리를 모두 멈춰요 (SHIFT＋는 바로)"], ["SHIFT＋BANK", "누르고 있는 동안만 이펙트. A = 먹먹하게　B = 가늘게　C = 에코　D = 라디오"], ["녹음 (WAV)", "● 녹음으로 시작 (최대 5분). 녹음 중에는 MENU에 ● REC. MENU를 열고 ■를 누르면 멈추고 저장"], ["스윙", "50 = 똑바로. 클수록 더 통통 튀어요 (MPC의 SWING과 같아요)"], ["자동 연주", "작업하면서 틀어 두는 BGM. 8〜24마디마다 장면이 바뀌어요. 피아노・일렉피아노 멜로디, 먹먹한 소리가 열리는 부분, 에코가 깊은 부분도 있어요. 자동 연주 중에는 MEM 1・2가 곡 바꾸기 (다음 곡・이전 곡), MEM 3・4가 장면 바꾸기 (다음・이전 번호)가 돼요. 곡은 5곡이고 키・템포・드럼이 달라요 (MENU를 누른 채 손가락을 움직이면 고를 수 있어요: 왼쪽 1・왼쪽 아래 2・아래 3・오른쪽 아래 4・오른쪽 5. 직접 연주할 때도 울리는 루프가 다음 마디에 그 곡으로 바뀌어요). 한동안 흐르면 다음 곡으로. MENU에는 「곡-장면」 번호가 표시돼요 (장면은 12 다음이 1). SHIFT＋MENU나 ⏭ 다음으로도 넘어갈 수 있어요. 위에 같이 쳐도 돼요. 연주 중에는 MENU에 「AUTO」가 표시돼요. 멈출 때는 STOP 또는 MENU의 이 버튼"], ["사용법 영상", "이 화면 맨 위의 버튼. 중간에 멈추려면 오른쪽 위의 ✕"], ["MENU", "박자에 맞춰 빛나요 (밝은 것이 1박)"]], "d_intro": "흰 원이 손가락이에요. 소리를 하나씩 더해 볼게요.", "d_loop": "왼쪽 위 DRUMS 1을 누르면 드럼 소리가 반복돼요.", "d_bass": "왼쪽 BASS를 눌러요. 깜빡임이 멈추면 베이스가 들어와요.", "d_keys": "KEYS를 눌러 화음을 더해요. 다시 누르면 화음만 멈춰요.", "d_pads": "가운데 버튼이 패드예요. 두드리면 바로 소리가 나요.", "d_bank": "오른쪽 BANK B를 누르면 가운데 패드의 소리가 바뀌어요.", "d_bankB": "위에서 세 번째 줄의 피아노 패드로 멜로디를 연주해요.", "d_repeat": "BANK A로 돌아와서 SHIFT와 HAT을 함께 꾹 누르면 연타돼요.", "d_mem": "오른쪽의 빈 MEM 1을 눌러요. 빨갛게 깜빡이면 녹음 중이에요.", "d_record": "맨 아래 줄의 목소리와 스크래치 소리를 잘 들어 보세요.", "d_play": "MEM 1을 다시 누르면 방금 연주한 두 마디가 반복돼요.", "d_stop": "오른쪽 위 STOP을 누르면 다음 마디가 시작될 때 모두 멈춰요.", "d_now": "SHIFT를 누른 채 왼쪽 루프를 누르면 바로 소리가 더해져요.", "d_fx": "SHIFT를 누르면 기능이 바뀌는 버튼에 ▲가 표시돼요.", "d_low": "SHIFT와 BANK A를 함께 누르면 소리가 먹먹해져요.", "d_echo": "SHIFT를 누른 채 BANK C를 누르면 메아리처럼 울려요.", "d_tape": "가운데 패드의 오른쪽 아래 TAPE STOP을 누르면 소리가 서서히 멈춰요.", "d_end": "이제 직접 MENU에서 원하는 곡을 골라 보세요.", "d_song": "오른쪽 위 MENU를 길게 누르면 다섯 곡이 나타나요.", "d_flick": "손가락을 떼지 말고 원하는 곡으로 밀어요. 이번엔 바로 아래 3 REGGAETON로 가 볼게요.", "d_release": "손을 떼면 곡이 선택돼요. DRUMS 1을 눌러 들어 보세요."}};
+const I18N={"ja": {"demoX": "✕ 終了", "demoBtn": "▶ 使い方ムービー<small>音が出ます</small>", "autoBtn": "▶ 自動演奏<small>一緒に叩ける</small>", "autoStop": "■ 自動演奏を止める", "next": "⏭ 次へ", "rot": "縦画面のとき", "rotR": "右回り ↻", "rotL": "左回り ↺", "swing": "スウィング", "rec": "録音（WAV）", "recStart": "● 録音", "recStop": "■ 止めて保存", "quant": "メモリーの補正", "icons": "ボタンの絵", "show": "あり", "hide": "なし", "metro": "録音中のクリック（ループが鳴っていない時）", "lang": "Language", "retempo": "作り直し中…", "apps": "アプリ一覧に移動します。\nこのゲームを離れますがよろしいですか？", "help": [["▲", "SHIFT を押している間、働きが変わるボタンに ▲ が出る"], ["LOOP", "押す＝次の小節の頭で ON・OFF"], ["SHIFT＋LOOP", "すぐに ON・OFF（拍はずれない）"], ["SHIFT＋パッド", "押さえている間、16分で連打"], ["BANK A〜D", "A は基本、B はBメロ、C はサビ、D は間奏。右上の数字は別のBANKで鳴らしたループの番号。切り替えたいループを押すと次の小節から変わります。"], ["MEM 1〜4", "押す＝録音（2小節をくり返し重ね録り）→ もう一度押す＝再生。中身は閉じても残る<br>再生中に押す＝また重ね録り ／ SHIFT＋押す＝ミュート・戻す ／ 長押し＝消す"], ["STOP", "次の小節でループとメモリーを全部止める（SHIFT＋で すぐ）"], ["SHIFT＋BANK", "押さえている間だけエフェクト。A＝こもる　B＝細く　C＝エコー　D＝ラジオ"], ["録音（WAV）", "● 録音で開始（最長5分）。演奏中は MENU に ● REC。MENU を開いて ■ で止めると保存"], ["スウィング", "50＝まっすぐ。大きいほど跳ねる（MPC の SWING と同じ）"], ["自動演奏", "作業中に流しておける BGM。8〜24小節ごとに場面が変わる。ピアノやエレピのメロディー、こもった音から開く所、エコーの深い所もある。自動演奏中は MEM 1・2 が曲の切り替え（次の曲・前の曲）、MEM 3・4 が場面の切り替え（番号が1つ先・1つ前）になる。曲は5曲あり、キー・テンポ・ドラムが違う。MENU の VOLUME の下でジャンルを選ぶと、演奏中のループは次の小節で切り替わる。しばらく流すと次の曲へ。MENU には「曲-場面」の番号が出る（場面は 12 の次が 1）。SHIFT＋MENU や ⏭ 次へ でも次へ進める。上に重ねて叩いてもOK。演奏中は MENU に「AUTO」と出る。止めるのは STOP か、MENU のこのボタン"], ["使い方ムービー", "この画面のいちばん上のボタン。途中で止めるときは右上の ✕"], ["MENU", "拍に合わせて光る（明るいのが1拍目）"]], "d_intro": "白い丸が指の動きです。まずは音を重ねてみましょう。", "d_loop": "左上の DRUMS 1 をタップ。ドラムがくり返し鳴ります。", "d_bass": "左の BASS をタップ。点滅が終わるとベースが加わります。", "d_keys": "KEYS で和音を重ねます。もう一度押すと和音だけ止まります。", "d_pads": "中央のボタンが「パッド」です。叩くとすぐに鳴ります。", "d_bank": "BANK B を押しても、今のループは鳴り続けます。", "d_bankB": "上から3段目がピアノです。順に叩いてメロディーを弾きます。", "d_repeat": "BANK A に戻ります。SHIFT と HAT を押し続けると連打できます。", "d_mem": "空いている MEM をタップ。赤く点滅したら録音中です。", "d_record": "いちばん下のパッドで、声とスクラッチを録音します。", "d_play": "もう一度 MEM 1 をタップ。今の演奏が2小節ずつくり返されます。", "d_stop": "右上の STOP で、次の小節の頭に全部止まります。", "d_now": "SHIFT を押しながら左のループを押すと、すぐに音が加わります。", "d_fx": "SHIFT で機能が変わるボタンには ▲ が付きます。", "d_low": "SHIFT と BANK A を一緒に押すと、音がこもります。", "d_echo": "SHIFT を押したまま BANK C を押すと、やまびこのように響きます。", "d_tape": "中央の右下にある TAPE STOP で、音がゆっくり止まります。", "d_end": "今度はあなたの番です。MENU で好きなジャンルを選んでみましょう。", "d_song": "最後に、右上の MENU をタップして曲を選びます。", "d_release": "DRUMS 1 で新しいリズムを聴いてみましょう。", "d_swap": "KEYS 2 の右上の「1」が再生中の番号。押すと伴奏だけが変わります。", "genre": "ジャンル", "d_genre": "VOLUME の下の「REGGAETON」をタップします。"}, "en": {"demoX": "✕ Exit", "demoBtn": "▶ How to play<small>with sound</small>", "autoBtn": "▶ Auto play<small>jam along</small>", "autoStop": "■ Stop auto play", "next": "⏭ Next", "rot": "Portrait", "rotR": "Right ↻", "rotL": "Left ↺", "swing": "Swing", "rec": "Record (WAV)", "recStart": "● REC", "recStop": "■ Stop & save", "quant": "Quantize", "icons": "Button icons", "show": "On", "hide": "Off", "metro": "Click while recording (when no loop plays)", "lang": "Language", "retempo": "Rebuilding…", "apps": "This will take you to the app list.\nDo you want to leave this game?", "help": [["▲", "While SHIFT is held, ▲ marks buttons that do something else"], ["LOOP", "Tap = on/off at the start of the next bar"], ["SHIFT＋LOOP", "On/off right away (stays in time)"], ["SHIFT＋PAD", "Hold for 16th-note repeat"], ["BANK A–D", "A is the verse, B the pre-chorus, C the chorus and D the break. The top right number shows a loop playing from another bank. Tap to switch it at the next bar."], ["MEM 1–4", "Tap = record (loops 2 bars so you can overdub) → tap again = play. Kept after you close the app<br>Tap while playing = overdub again / SHIFT＋tap = mute・unmute / hold = clear"], ["STOP", "Stops all loops and memories at the next bar (SHIFT＋ for right away)"], ["SHIFT＋BANK", "Effect while held. A = muffled　B = thin　C = echo　D = radio"], ["Record (WAV)", "Start with ● REC (up to 5 min). MENU shows ● REC while recording. Open MENU and tap ■ to stop and save"], ["Swing", "50 = straight. Higher = bouncier (same as MPC SWING)"], ["Auto play", "Background music while you work. The scene changes every 8–24 bars: piano and EP melodies, a muffled sound that opens up, deep echo. During auto play, MEM 1 and 2 switch songs (next / previous) and MEM 3 and 4 switch scenes (next / previous number). There are 5 songs with different keys, tempos and drums. Choose a genre below VOLUME in MENU. Playing loops switch at the next bar. Auto play moves on to the next song after a while. MENU shows “song-scene” (after scene 12 comes scene 1). SHIFT＋MENU or ⏭ Next also skip ahead. Play along on top. MENU shows “AUTO” while it plays. Stop it with STOP or this button in MENU"], ["How to play", "The button at the top of this screen. To stop it midway, tap ✕ at the top right"], ["MENU", "Flashes with the beat (brighter = beat 1)"]], "d_intro": "Follow the white circles to build a beat.", "d_loop": "Tap DRUMS 1 at the top left. The beat repeats.", "d_bass": "Tap BASS on the left. When it stops blinking, the bass joins in.", "d_keys": "Tap KEYS to add chords. Tap it again to stop just the chords.", "d_pads": "Tap any pad in the middle to play a sound right away.", "d_bank": "Tap BANK B. The loops you started keep playing.", "d_bankB": "Play a melody on the piano pads in the third row.", "d_repeat": "Back in BANK A, hold SHIFT and HAT together for a rapid beat.", "d_mem": "Tap an empty slot like MEM 1. Red flashes mean you’re recording.", "d_record": "Listen to the voices and scratches on the bottom row.", "d_play": "Tap MEM 1 again. Listen as those two bars repeat.", "d_stop": "Tap STOP at the top right. Everything stops at the next bar.", "d_now": "Hold SHIFT and tap a loop on the left to add it immediately.", "d_fx": "Hold SHIFT. A ▲ marks buttons that change function.", "d_low": "Hold BANK A with SHIFT to muffle the sound.", "d_echo": "Keep holding SHIFT and press BANK C to hear an echo.", "d_tape": "Tap TAPE STOP at the bottom right of the pads to slow to a stop.", "d_end": "Your turn! Open MENU and pick a genre.", "d_song": "Tap MENU at the top right to choose a genre.", "d_release": "Tap DRUMS 1 to hear the new beat.", "d_swap": "The 1 on KEYS 2 means KEYS 1 is playing. Tap to switch just the keys.", "genre": "GENRE", "d_genre": "Tap REGGAETON below VOLUME."}, "ko": {"demoX": "✕ 종료", "demoBtn": "▶ 사용법 영상<small>소리가 나요</small>", "autoBtn": "▶ 자동 연주<small>같이 칠 수 있어요</small>", "autoStop": "■ 자동 연주 멈추기", "next": "⏭ 다음", "rot": "세로 화면일 때", "rotR": "오른쪽 ↻", "rotL": "왼쪽 ↺", "swing": "스윙", "rec": "녹음 (WAV)", "recStart": "● 녹음", "recStop": "■ 멈추고 저장", "quant": "메모리 보정", "icons": "버튼 그림", "show": "표시", "hide": "숨김", "metro": "녹음 중 클릭 (루프가 없을 때)", "lang": "Language", "retempo": "다시 만드는 중…", "apps": "앱 목록으로 이동합니다.\n이 게임을 나가시겠습니까?", "help": [["▲", "SHIFT를 누르는 동안 기능이 바뀌는 버튼에 ▲가 표시돼요"], ["LOOP", "누르기 = 다음 마디 처음에 ON・OFF"], ["SHIFT＋LOOP", "바로 ON・OFF (박자는 어긋나지 않아요)"], ["SHIFT＋패드", "누르고 있는 동안 16분음표로 연타"], ["BANK A〜D", "A는 기본, B는 프리코러스, C는 후렴, D는 간주예요. 오른쪽 위 숫자는 다른 뱅크에서 재생 중인 루프 번호예요. 누르면 다음 마디부터 바뀌어요."], ["MEM 1〜4", "누르기 = 녹음 (2마디를 반복하며 겹쳐 녹음) → 다시 누르기 = 재생. 앱을 닫아도 남아요<br>재생 중 누르기 = 다시 겹쳐 녹음 / SHIFT＋누르기 = 음소거・해제 / 길게 누르기 = 지우기"], ["STOP", "다음 마디에서 루프와 메모리를 모두 멈춰요 (SHIFT＋는 바로)"], ["SHIFT＋BANK", "누르고 있는 동안만 이펙트. A = 먹먹하게　B = 가늘게　C = 에코　D = 라디오"], ["녹음 (WAV)", "● 녹음으로 시작 (최대 5분). 녹음 중에는 MENU에 ● REC. MENU를 열고 ■를 누르면 멈추고 저장"], ["스윙", "50 = 똑바로. 클수록 더 통통 튀어요 (MPC의 SWING과 같아요)"], ["자동 연주", "작업하면서 틀어 두는 BGM. 8〜24마디마다 장면이 바뀌어요. 피아노・일렉피아노 멜로디, 먹먹한 소리가 열리는 부분, 에코가 깊은 부분도 있어요. 자동 연주 중에는 MEM 1・2가 곡 바꾸기 (다음 곡・이전 곡), MEM 3・4가 장면 바꾸기 (다음・이전 번호)가 돼요. 곡은 5곡이고 키・템포・드럼이 달라요. MENU에서 VOLUME 아래의 장르를 선택하면 재생 중인 루프가 다음 마디에 바뀌어요. 한동안 흐르면 다음 곡으로. MENU에는 「곡-장면」 번호가 표시돼요 (장면은 12 다음이 1). SHIFT＋MENU나 ⏭ 다음으로도 넘어갈 수 있어요. 위에 같이 쳐도 돼요. 연주 중에는 MENU에 「AUTO」가 표시돼요. 멈출 때는 STOP 또는 MENU의 이 버튼"], ["사용법 영상", "이 화면 맨 위의 버튼. 중간에 멈추려면 오른쪽 위의 ✕"], ["MENU", "박자에 맞춰 빛나요 (밝은 것이 1박)"]], "d_intro": "흰 원이 손가락이에요. 소리를 하나씩 더해 볼게요.", "d_loop": "왼쪽 위 DRUMS 1을 누르면 드럼 소리가 반복돼요.", "d_bass": "왼쪽 BASS를 눌러요. 깜빡임이 멈추면 베이스가 들어와요.", "d_keys": "KEYS를 눌러 화음을 더해요. 다시 누르면 화음만 멈춰요.", "d_pads": "가운데 버튼이 패드예요. 두드리면 바로 소리가 나요.", "d_bank": "BANK B를 눌러도 재생 중인 루프는 계속 들려요.", "d_bankB": "위에서 세 번째 줄의 피아노 패드로 멜로디를 연주해요.", "d_repeat": "BANK A로 돌아와서 SHIFT와 HAT을 함께 꾹 누르면 연타돼요.", "d_mem": "오른쪽의 빈 MEM 1을 눌러요. 빨갛게 깜빡이면 녹음 중이에요.", "d_record": "맨 아래 줄의 목소리와 스크래치 소리를 잘 들어 보세요.", "d_play": "MEM 1을 다시 누르면 방금 연주한 두 마디가 반복돼요.", "d_stop": "오른쪽 위 STOP을 누르면 다음 마디가 시작될 때 모두 멈춰요.", "d_now": "SHIFT를 누른 채 왼쪽 루프를 누르면 바로 소리가 더해져요.", "d_fx": "SHIFT를 누르면 기능이 바뀌는 버튼에 ▲가 표시돼요.", "d_low": "SHIFT와 BANK A를 함께 누르면 소리가 먹먹해져요.", "d_echo": "SHIFT를 누른 채 BANK C를 누르면 메아리처럼 울려요.", "d_tape": "가운데 패드의 오른쪽 아래 TAPE STOP을 누르면 소리가 서서히 멈춰요.", "d_end": "이제 MENU에서 좋아하는 장르를 직접 골라 보세요.", "d_song": "오른쪽 위 MENU를 눌러 장르를 골라요.", "d_release": "DRUMS 1을 눌러 새 리듬을 들어 보세요.", "d_swap": "KEYS 2 오른쪽 위의 1은 KEYS 1이 재생 중이라는 뜻이에요. 누르면 건반만 바뀌어요.", "genre": "장르", "d_genre": "VOLUME 아래에서 REGGAETON을 눌러요."}};
 let LANG=(()=>{try{const v=localStorage.getItem('righthand_lang');if(I18N[v])return v}catch(e){}
   for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'en'])){const k=String(l).toLowerCase().slice(0,2);if(k==='ja'||k==='ko')return k;if(k==='en')return 'en'}return 'en'})();
 const tr=k=>(I18N[LANG]&&I18N[LANG][k]!=null?I18N[LANG][k]:I18N.en[k]);
@@ -600,13 +607,130 @@ const SONGS=[{name:'F MINOR',bpm:0,pent:null,defs:LOOPS},
       [32,3,2],[36,1,2],[40,3,3],[44,1,2],[48,2,3],[52,1,2],[56,0,6]],
   vx:[[2,3,'o',2],[6,2,'a',2],[18,4,'o',2],[22,5,'a',2],[34,3,'o',2],[38,1,'a',2],[50,2,'o',2],[54,0,'a',4]]}),
 ];
-function vinylBuf(){const sr=RSR,n=Math.round(LOOP_LEN*sr),b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);
+
+// BANK B・C・D の4小節。各行はコードの順、ピアノの音階番号、2種類のキックとスネア。
+// 音階番号は各曲の pent を参照する。1つの数字列が1小節。
+const parts=[
+  { // LO-FI：Fm9, D♭maj9, A♭maj7, E♭6, B♭m7, Cm7
+    roots:[41,37,44,39,34,36],
+    chords:[[53,56,60,63,67],CH1,[51,55,60,68],[51,55,58,60],[53,56,58,61],[51,55,58,60,63]],
+    sections:[
+      ['4510','213 421 310 130','X.....x....x....','X..x.....x....x.','....X.......x..g'],
+      ['1320','1353 4242 1354 3130','X..x..x.X.x.....','X.x...X..x.X..x.','....X..g....X..o'],
+      ['0545','03 42 21 30','X.........x..x..','...x..X...x....x','..g.....X.....o.']
+    ]},
+  { // DISCO：D, A, Bm, G, Em, F♯m
+    roots:[38,33,35,31,40,42],
+    chords:[[54,57,62,66],[52,57,61,64],[54,59,62,66],[55,59,62,67],[52,55,59,62],[54,57,61,64]],
+    sections:[
+      ['4521','123 232 425 313','X...x...X.....x.','X.....x.X..xX...','....X.......X...'],
+      ['3012','4453 2353 3313 4254','X...X...X...X...','X...X..xX...X.x.','....X.....o.X...'],
+      ['2541','42 32 14 31','X..x..X...x.X...','X...x.x.X..x..x.','....x..o....X...']
+    ]},
+  { // REGGAETON：Dm, B♭, F, C, Gm, Am
+    roots:[50,46,53,48,43,45],
+    chords:[[53,57,62],[53,58,62],[53,57,60],[52,55,60],[55,58,62],[52,57,60]],
+    sections:[
+      ['4105','210 151 303 434','X...x...X.......','X.....x.X...x.x.','...X..x....X....'],
+      ['2301','3343 2424 3353 1510','X...X...X..xX...','X..xX...X...X.x.','...X..X....X..X.'],
+      ['5043','43 30 12 42','X......xX....x..','X..x..X...X.....','...x....X.....x.']
+    ]},
+  { // BREAKBEAT：Em, C, G, D, Am, Bm
+    roots:[52,48,43,50,45,47],
+    chords:[[52,55,59,64],[52,55,60,64],[50,55,59,62],[50,54,57,62],[52,57,60,64],[54,59,62]],
+    sections:[
+      ['4513','201 343 150 242','X..x......X...x.','X.....x..X.x....','....g...X......o'],
+      ['1230','0151 1343 2424 5353','X.x...X..xX...x.','X..x.X..X.x..x..','....X..o..g.X..o'],
+      ['0450','03 20 43 10','X....x.X...x..X.','..x...X.X..x.X..','..o.X....x..X...']
+    ]},
+  { // SKA：C, F, G, Am, Dm, Em
+    roots:[36,41,43,33,38,40],
+    chords:[[55,60,64],[57,60,65],[55,59,62],[57,60,64],[53,57,62],[55,59,64]],
+    sections:[
+      ['3542','425 323 141 313','X.......x..x....','....X.....x.X...','....x.......X..o'],
+      ['1203','4454 3313 2353 4542','X...x...X...x.x.','X.....x.X.x...x.','....X..o....X...'],
+      ['0412','32 14 54 31','....X.......X...','X..x....x.....x.','..x...x...X...x.']
+    ]}
+];
+
+// B は余白を残し、C は高音のリフ、D は低音と打楽器の掛け合い。
+const pianoSteps=[
+  [[2,3],[6,4],[12,3]],[[0,2],[3,2],[6,4],[12,3]],[[4,3],[10,5]]
+];
+const bassSteps=[
+  [[0,0,6],[6,7,2],[10,0,5]],
+  [[0,0,2],[3,7,2],[6,12,2],[8,0,2],[10,7,2],[14,12,2]],
+  [[0,0,3],[3,12,2],[7,7,1],[8,0,4],[13,7,2],[15,12,1]]
+];
+const keySteps=[
+  [[0,6,.8],[10,3,.5]],[[0,2,.85],[6,2,.7],[10,2,.8],[14,2,.6]],[[3,2,.7],[11,2,.8]]
+];
+function makePart(song,section){
+  const spec=parts[song],scale=SONGS[song].pent||[65,68,70,72,75,77];
+  const [progression,melody,kick1,kick2,backbeat]=spec.sections[section];
+  const chorus=section===1,breakdown=section===2;
+  const drums=alternate=>(c,o)=>{
+    const low=alternate?kick2:kick1;
+    const fill=alternate?'xx':chorus?'ox':'g.';
+    const drumTone=[45,54,47,56,62][song];
+    pat(low+low.slice(0,14)+(alternate?'x.':'.x'),(t,v)=>kick(c,o,t,v,{
+      f0:alternate?180:144,f1:drumTone,dec:chorus?.28:.36,drive:song===3?3:2}));
+    pat(backbeat+backbeat.slice(0,14)+fill,(t,v)=>{
+      if(song===2||breakdown)rim(c,o,t,v,{f:alternate?1070:1640});
+      else snare(c,o,t,v,{tone:alternate?220:178,dec:chorus?.19:.12});
+      if(chorus||song===1)clap(c,o,t,v*.68,{f:alternate?1800:1250});
+    });
+    const hats=['x...o.x.x...o.x.','xoxoXoxoXoxoXoxo','..X...x...X..ox.'];
+    const pulse=song===1||song===4?'o.X.o.X.o.X.o.X.':hats[section];
+    pat(pulse.repeat(2),(t,v,k)=>{
+      if(alternate||song===4)shaker(c,o,t,v*.48,{dec:.085});
+      else hat(c,o,t,v*.44,{dec:k==='X'?.14:.045});
+    });
+    if(alternate)for(let i=0;i<3;i++)tom(c,o,st(29+i),.6,196-41*i,.16);
+  };
+  const perc=(c,o)=>{
+    const accents=['...x..X....x..X.','..X...X...X..xX.','X..x..X...x.X..x'][section];
+    pat(accents.repeat(2),(t,v,k,i)=>{
+      if(song===1||song===4)tamb(c,o,t,v*.65);
+      else conga(c,o,t,v,i%4?280:180,.16);
+    });
+    pat((breakdown?'..x..x..x..x....':'x...o...x.....o.').repeat(2),(t,v)=>clave(c,o,t,v*.38));
+  };
+  const pn=[],vx=[];
+  melody.split(' ').forEach((bar,b)=>{
+    const offset=16*b;
+    [...bar].forEach((degree,i)=>{
+      const [step,len]=pianoSteps[section][i];
+      pn.push([offset+step,+degree,len]);
+    });
+    vx.push([offset+(chorus?0:6),+bar[0],breakdown?'u':'a',chorus?3:5]);
+    if(chorus||b%2)vx.push([offset+12,+bar[bar.length-1],'o',3]);
+  });
+  const indices=Array.from(progression,Number);
+  const bass=bassSteps[section];
+  const answer=song===1?[[0,0,2],[2,12,2],[4,7,2],[6,12,2],[8,0,3],[12,12,3]]:
+    song===2?[[0,0,5],[6,7,2],[8,0,6],[14,12,2]]:
+    song===4?[[0,0,3],[4,7,3],[8,12,3],[12,7,3]]:bass.slice(0,-1);
+  const keys=song===4?[[2,1,.8],[6,1,.6],[10,1,.8],[chorus?13:14,1,.7]]:keySteps[section];
+  const part=mkSong({
+    ch:indices.map(i=>spec.chords[i]),root:indices.map(i=>spec.roots[i]),pent:scale,
+    d1:drums(false),d2:drums(true),perc,bass:{inst:song===2||song===3?'808':'up',rhy:[bass,answer]},
+    chord:song===4||song===2&&!breakdown?organ:epChord,keys,pn,vx
+  });
+  part.defs[8]={...LOOPS[8],texture:section+1};
+  return part.defs;
+}
+const arrangements=SONGS.map((song,n)=>[song.defs,...[0,1,2].map(section=>makePart(n,section))]);
+
+function vinylBuf(texture=0){const sr=RSR,n=Math.round(LOOP_LEN*sr),b=AC.createBuffer(1,n,sr),d=b.getChannelData(0);
   let lp=0,rum=0,clk=0;
   for(let i=0;i<n;i++){const w=rnd()*2-1;lp+=(w-lp)*.25;rum+=((rnd()*2-1)-rum)*.003;
-    if(rnd()<40/sr)clk=rr(.08,.3)*(rnd()<.5?-1:1);
+    if(rnd()<[40,16,58,26][texture]/sr)clk=rr(.08,.3)*(rnd()<.5?-1:1);
     if(rnd()<2.5/sr)clk=rr(.5,1)*(rnd()<.5?-1:1);
-    clk*=.8;d[i]=lp*.06+rum*.5+clk+Math.sin(i/sr*Math.PI*2*.55)*.004}
-  return finish(b,{level:.3})}
+    clk*=.8;
+    const groove=texture===3?.35+.65*Math.exp(-6*((i/sr/BEAT)%1)):1;
+    d[i]=(lp*.06+rum*.5+clk+Math.sin(i/sr*Math.PI*2*.55)*.004)*groove}
+  return finish(b,{level:[.3,.2,.25,.32][texture]})}
 
 /* ============================================================
    パッド（6×5 を4バンク）
@@ -789,32 +913,60 @@ function playBuf(buf,grp,when){if(!live()||!buf)return;const a=AC;when=Math.max(
   const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.connect(g);g.connect(MASTER);s.start(when);
   if(grp)voices[grp]=[{s,g}]}
 
-const loopSt=LOOPS.map(d=>({d,buf:null,st:'off',src:null,g:null,startAt:0,stopAt:0,committed:false}));
+const loopSt=LOOPS.map((d,i)=>({d,i,playingBank:0,buf:null,st:'off',src:null,g:null,startAt:0,stopAt:0,committed:false}));
 let t0=0;                                         // 拍の基準の時刻
 const reps=new Map();                             // ノートリピート中の指 → {d,el,k}
 const clockOn=()=>loopSt.some(l=>l.st!=='off')||reps.size>0||MEMS.some(m=>m.st==='rec'||m.st==='play');
 const nextBar=now=>t0+Math.ceil((now-t0)/BAR-1e-6)*BAR;
-function startLoop(l,now_,at){const a=AC,now=a.currentTime;
+function startLoop(l,now_,at,part=loopBank,buffer=l.buf){const a=AC,now=a.currentTime;
   if(at!=null)l.startAt=at;else if(!clockOn()){t0=now+.04;l.startAt=t0}else l.startAt=now_?now+.01:nextBar(now+.03);
-  const LL=loopLen(l),off=((l.startAt-t0)%LL+LL)%LL;
-  const s=a.createBufferSource(),g=a.createGain();s.buffer=l.buf;s.loop=true;
+  l.playingBank=part;
+  const LL=buffer.duration,off=((l.startAt-Math.max(t0,loopStart))%LL+LL)%LL;
+  const s=a.createBufferSource(),g=a.createGain();s.buffer=buffer;s.loop=true;
   g.gain.setValueAtTime(0,l.startAt);g.gain.linearRampToValueAtTime(1,l.startAt+.008);
   s.connect(g);g.connect(MASTER);s.start(l.startAt,off);
   Object.assign(l,{src:s,g,st:'queued',stopAt:0,committed:false,fade:false})}
 function killLoop(l){const now=AC.currentTime;
   if(l.src){try{l.g.gain.cancelScheduledValues(now);l.g.gain.setValueAtTime(l.g.gain.value,now);l.g.gain.linearRampToValueAtTime(0,now+.02);l.src.stop(now+.03)}catch(e){}}
   l.src=null;l.st='off'}
-function toggleLoop(l,now_){if(!live()||!l.buf||retempoBusy)return;
-  if(l.st==='off')startLoop(l,now_);
-  else if(l.st==='queued')killLoop(l);
-  else if(l.st==='on'){if(now_)killLoop(l);else{l.stopAt=nextBar(AC.currentTime+.03);l.st='stopping'}}
-  else if(l.st==='stopping'){if(now_)killLoop(l);else if(!l.committed){l.st='on';l.stopAt=0;unfade(l)}}}
+function stopLoop(l,immediate){
+  if(immediate||l.st==='queued')killLoop(l);
+  else if(l.st==='on'){
+    l.stopAt=nextBar(AC.currentTime+.03);
+    l.st='stopping';
+  }
+}
+function toggleLoop(l,now_){
+  if(!live()||retempoBusy)return;
+  const pending=waitingLoops.get(l);
+  waitingLoops.delete(l);
+  if(pending?.part===bank&&!now_)return;
+  if(l.st!=='off'&&l.playingBank===bank){
+    if(l.st==='stopping'&&!now_){
+      if(!l.committed){l.st='on';l.stopAt=0;unfade(l)}
+    }else stopLoop(l,now_);
+    return;
+  }
+  // 押した時点のBANKを記録する。次の小節までに他のBANKへ移っても予約を保つ。
+  const request={part:bank,immediate:now_,buffer:bank===loopBank?l.buf:null};
+  waitingLoops.set(l,request);
+  if(request.buffer){startWaitingLoops();return}
+  renderSong(curSong,BPM,bank).then(buffers=>{
+    if(waitingLoops.get(l)!==request)return;
+    if(!buffers){waitingLoops.delete(l);return}
+    request.buffer=buffers[l.i];
+    startWaitingLoops();
+  }).catch(error=>{
+    if(waitingLoops.get(l)===request)waitingLoops.delete(l);
+    console.error(error);
+  });
+}
 /* 自動演奏がフェードで抜いている途中に戻すとき：音量を元に */
 function unfade(l){if(!l.fade||!l.g)return;const g=l.g.gain,t=AC.currentTime;try{g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(1,t+.05)}catch(e){}l.fade=false}
-function stopAll(now_){if(!live())return;for(const l of loopSt){if(l.st==='queued'||now_&&l.st!=='off')killLoop(l);else if(l.st==='on')toggleLoop(l,false)}
+function stopAll(now_){waitingLoops.clear();if(!live())return;for(const l of loopSt)if(l.st!=='off')stopLoop(l,now_);
   const at=now_?AC.currentTime:nextBar(AC.currentTime+.03);
   for(const m of MEMS)if(m.st==='rec'||m.st==='play'){if(m.st==='rec')m.st='play';if(now_){m.st=m.ev.length?'stop':'empty'}else m.stopAt=at}}
-function tapeStop(){if(!live())return;const now=AC.currentTime;
+function tapeStop(){waitingLoops.clear();if(!live())return;const now=AC.currentTime;
   for(const l of loopSt){if(l.st==='off'||!l.src)continue;if(l.st==='queued'){killLoop(l);continue}
     try{const r=l.src.playbackRate;r.cancelScheduledValues(now);r.setValueAtTime(1,now);r.exponentialRampToValueAtTime(.03,now+1.1);
       l.g.gain.cancelScheduledValues(now);l.g.gain.setValueAtTime(1,now+.85);l.g.gain.linearRampToValueAtTime(0,now+1.12);l.src.stop(now+1.15)}catch(e){}
@@ -833,6 +985,8 @@ function startRepeat(pid,d,el){if(!live())return;const now=AC.currentTime;
   let k=Math.ceil((now-t0)/STEP);while(gridT(k)<now+STEP*.45)k++;
   reps.set(pid,{d,el,k})}
 function tick(){if(!live())return;const now=AC.currentTime;
+  if(bankChange)updateBank(now);
+  if(waitingLoops.size)startWaitingLoops();
   for(const l of loopSt){
     if(l.st==='queued'&&now>=l.startAt)l.st='on';
     if(l.st==='stopping'&&!l.committed&&l.stopAt-now<.12){
@@ -870,18 +1024,25 @@ function memPress(i){if(!live()||retempoBusy)return;const m=MEMS[i];
   else if(m.st==='rec')m.st=m.ev.length?'play':'empty'}
 let retempoBusy=false;
 const loopLen=l=>LOOP_LEN*(l.d.reps||1);          // ループ1周の長さ（BASS・KEYS・PIANO・PAD は 2小節×4。2〜5曲目は和音が4小節）
-const renderLoop=async l=>{l.buf=l.d.vinyl?vinylBuf():await rend(loopLen(l),l.d.fn,{loop:true,tail:2.5,level:l.d.lv})};
+const renderLoop=async l=>{l.buf=l.d.vinyl?vinylBuf(l.d.texture):await rend(loopLen(l),l.d.fn,{loop:true,tail:2.5,level:l.d.lv})};
 async function applyBpm(b,sw){sw=sw||wantSw||SWING;if(auto&&curSong!==0&&curSong!==auto.base){wantBpm=0;wantSw=0;showBpm();return}if(retempoBusy||!(b>=60&&b<=140)||b===BPM&&sw===SWING)return;retempoBusy=true;showBpm(tr('retempo'));
+  waitingLoops.clear();
   const was=loopSt.filter(l=>l.st==='on'||l.st==='queued'||l.st==='stopping'),wasM=MEMS.filter(m=>m.st==='play'||m.st==='rec').map(m=>[m,m.st]);
   if(live()){for(const l of loopSt)if(l.st!=='off')killLoop(l);for(const [m] of wasM){m.st='stop';m.stopAt=0}}
   reps.clear();SWING=sw;setTimes(b);songTempos[curSong]=b;try{localStorage.setItem(tempoKey(curSong),String(b));localStorage.setItem('righthand_swing',String(Math.round(sw*100)))}catch(e){}
   const jobs=[...loopSt.map(l=>()=>renderLoop(l)),...BANKS.flat(2).filter(d=>d.tempo).map(d=>async()=>{d.buf=await rend(d.dur,d.fn,{level:d.lv})})];
+  const activeBuffers=new Map();
+  for(const l of was){
+    if(l.playingBank===loopBank)continue;
+    const active={d:arrangements[curSong][l.playingBank][l.i]};
+    jobs.push(async()=>{await renderLoop(active);activeBuffers.set(l,active.buf)});
+  }
   let i=0;const w=async()=>{while(i<jobs.length){const j=jobs[i++];try{await j()}catch(e){console.error(e)}}};
   await Promise.all([w(),w(),w(),w()]);
   if(live()&&(was.length||wasM.length)){const T=AC.currentTime+.06;t0=T;
-    for(const l of was)startLoop(l,false,T);for(const [m,st] of wasM){m.st=st;m.until=T-.001;m.stopAt=0}}
-  if(auto&&auto.base===curSong)auto.baseBpm=BPM;cachePut(sKey(curSong,BPM),loopSt.map(l=>l.buf));
-  retempoBusy=false;showBpm();showSw();if(wantBpm&&wantBpm!==BPM||wantSw&&wantSw!==SWING)applyBpm(wantBpm||BPM,wantSw||SWING)}
+    for(const l of was)startLoop(l,false,T,l.playingBank,activeBuffers.get(l)||l.buf);for(const [m,st] of wasM){m.st=st;m.until=T-.001;m.stopAt=0}}
+  if(auto&&auto.base===curSong)auto.baseBpm=BPM;cachePut(sKey(curSong,BPM,loopBank),loopSt.map(l=>l.buf));
+  retempoBusy=false;showBpm();showSw();showGenre();if(bank!==loopBank)selectBank(bank);else startWaitingLoops();if(wantBpm&&wantBpm!==BPM||wantSw&&wantSw!==SWING)applyBpm(wantBpm||BPM,wantSw||SWING)}
 let wantSw=0;
 let wantBpm=0,bpmT=0,taps=[];
 function showBpm(msg){$('bpmv').textContent=wantBpm||BPM;$('bpmhead').textContent=BPM+' BPM · SWING '+Math.round(SWING*100)+'%';$('bpmst').textContent=msg||''}
@@ -931,12 +1092,20 @@ function press(el,down){el.addEventListener('pointerdown',e=>{e.preventDefault()
 for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,e=>{const r=held.get(e.pointerId);if(r){held.delete(e.pointerId);r()}});
 
 /* 左の2列：ループ9個と SHIFT（左下） */
-const loopEls=[];
+function loopNumber(i,part){return i<2?part*2+i+1:part+1}
+function loopLabel(i,part){
+  return (i<2?'DRUMS':LOOPS[i].n)+'\n'+loopNumber(i,part);
+}
+const loopEls=[],playingNumbers=[];
 const lg=$('lgrid');
 for(let r=0;r<5;r++)for(let c=0;c<2;c++){
   if(c===0&&r===4){const el=mkPad('SHIFT','235 235 235');shiftEl=el;el.classList.add('shiftkey');lg.appendChild(el);
     press(el,pid=>{shiftPtr.add(pid);updShift();return()=>{shiftPtr.delete(pid);updShift()}});continue}
-  const i=c===0?r:4+r,l=loopSt[i],el=mkPad(l.d.n,l.d.col,'LOOP');shMark(el);lg.appendChild(el);loopEls[i]=el;
+  const i=c===0?r:4+r,l=loopSt[i],el=mkPad(loopLabel(i,0),l.d.col,'LOOP');shMark(el);lg.appendChild(el);loopEls[i]=el;
+  const number=document.createElement('span');
+  number.className='playing-number';
+  el.appendChild(number);
+  playingNumbers[i]=number;
   press(el,()=>{toggleLoop(l,shiftOn())})}
 /* 真ん中の6列：パッド */
 const padEls=[];const pg=$('pgrid');
@@ -956,45 +1125,49 @@ function labelPads(){for(const p of padEls){const d=BANKS[bank][p.r][p.c];p.el.s
   bankEls.forEach((e,i)=>e.classList.toggle('sel',i===bank));
   for(const p of padEls)p.el.classList.remove('hit');fitLabels()}
 labelPads();
-bankEls.forEach((e,i)=>press(e,()=>{if(shiftOn()&&live()){fxOn(i);e.classList.add('fx');return()=>{fxOff(i);e.classList.remove('fx')}}bank=i;labelPads()}));
+bankEls.forEach((e,i)=>press(e,()=>{if(shiftOn()&&live()){fxOn(i);e.classList.add('fx');return()=>{fxOff(i);e.classList.remove('fx')}}selectBank(i)}));
 press(stopEl,()=>{autoEnd();stopAll(shiftOn());flash(stopEl)});
-/* MENU：タップで MENU を開く。押したまま指を動かすと、まわりに曲の番号（1 M 5 / 2 3 4）が出て、離した向きの曲になる */
-const songPop=document.createElement('div');songPop.id='songpop';cg.appendChild(songPop);
-const POP=[[0,-1,0],[1,-1,1],[2,0,1],[3,1,1],[4,1,0]];             // [曲, 横, 縦]（MENU から何マス）
+/* MENU：音量の下でジャンルを選ぶ */
 const SONG_LOOK=[['LO-FI','190 150 255'],['DISCO','255 200 70'],['REGGAETON','90 140 255'],['BREAKBEAT','255 95 80'],['SKA','150 225 240']];   // 曲のジャンルと色
-const popEls=POP.map(([n])=>{const e=document.createElement('div');e.className='sb';e.style.setProperty('--c',SONG_LOOK[n][1]);
-  e.innerHTML='<b>'+(n+1)+'</b><i>'+SONG_LOOK[n][0]+'</i>';
-  if(SONG_LOOK[n][0].length>6)e.querySelector('i').classList.add('long');
-  songPop.appendChild(e);return e});
-let pop=null;
-function popShow(on){songPop.classList.toggle('on',on);if(!on)return;
-  const dx=stopEl.offsetLeft-menuEl.offsetLeft,dy=bankEls[0].offsetTop-menuEl.offsetTop;
-  POP.forEach(([n,x,y],i)=>{const e=popEls[i];e.style.left=(menuEl.offsetLeft+x*dx)+'px';e.style.top=(menuEl.offsetTop+y*dy)+'px';e.classList.toggle('cur',n===curSong)})}
-function popAim(e,p){const sx=e.clientX-p.x,sy=e.clientY-p.y,port=document.body.classList.contains('port');
-  const ax=port?(rotDir===1?sy:-sy):sx,ay=port?(rotDir===1?-sx:sx):sy,d=Math.hypot(ax,ay);
-  let n=-1;if(d>=p.min){const g=Math.atan2(ay,ax)*180/Math.PI;
-    n=g>-30&&g<22.5?4:g>=22.5&&g<67.5?3:g>=67.5&&g<112.5?2:g>=112.5&&g<157.5?1:g>=157.5||g<=-150?0:-1}
-  const hit=document.elementFromPoint(e.clientX,e.clientY);const k=popEls.indexOf(hit);if(k>=0)n=POP[k][0];
-  return {n,d}}
-menuEl.addEventListener('pointerdown',e=>{e.preventDefault();if(!ready)return;audioCheck();
-  if(shiftOn()&&auto){autoNext();return}
-  if(pop)return;pop={id:e.pointerId,x:e.clientX,y:e.clientY,n:-1,moved:false,min:Math.max(14,menuEl.offsetWidth*.3),
-    tm:setTimeout(()=>{if(pop)popShow(true)},260)};
-  try{menuEl.setPointerCapture(e.pointerId)}catch(_){}});
-menuEl.addEventListener('pointermove',e=>{if(!pop||e.pointerId!==pop.id)return;const r=popAim(e,pop);
-  if(r.d>10&&!pop.moved){pop.moved=true;popShow(true)}
-  pop.n=r.n;popEls.forEach((el,i)=>el.classList.toggle('hot',POP[i][0]===r.n))});
-const popEnd=(e,cancel)=>{if(!pop||e.pointerId!==pop.id)return;const p=pop;pop=null;clearTimeout(p.tm);
-  popShow(false);popEls.forEach(el=>el.classList.remove('hot'));if(cancel)return;
-  const r=popAim(e,p);
-  if(r.n>=0)pickSong(r.n);else if(!p.moved||r.d<p.min)openMenu(true)};
-menuEl.addEventListener('pointerup',e=>popEnd(e,false));
-menuEl.addEventListener('pointercancel',e=>popEnd(e,true));
-/* MENU：使い方・音量・縦画面のときの回す向き */
-function openMenu(o){$('menu').classList.toggle('open',o)}
+const genreButtons=SONG_LOOK.map(([name,color],n)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.style.setProperty('--c',color);
+  const split={REGGAETON:6,BREAKBEAT:5}[name];
+  if(split)button.append(name.slice(0,split),document.createElement('wbr'),name.slice(split));
+  else button.textContent=name;
+  button.addEventListener('click',()=>{
+    if(demo||songLoad>=0||retempoBusy)return;
+    openMenu(false);
+    pickSong(n);
+  });
+  $('genres').appendChild(button);
+  return button;
+});
+function showGenre(){
+  const pending=auto?auto.songTo:songLoad;
+  genreButtons.forEach((button,n)=>{
+    button.setAttribute('aria-pressed',String(n===curSong));
+    button.classList.toggle('pending',n===pending&&n!==curSong);
+    button.disabled=demo!==null||songLoad>=0||retempoBusy;
+  });
+}
+menuEl.addEventListener('click',()=>{
+  if(!ready||demo)return;
+  audioCheck();
+  if(shiftOn()&&auto)autoNext();
+  else openMenu(true);
+});
+function openMenu(o){
+  $('menu').classList.toggle('open',o);
+  if(o){
+    $('menu').querySelector('.mbox').scrollTop=0;
+    showGenre();
+  }
+}
 $('mclose').addEventListener('click',()=>openMenu(false));
-$('menu').addEventListener('pointerdown',e=>{if(e.target===$('menu'))openMenu(false)});
-window.addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
+$('menu').addEventListener('pointerdown',e=>{if(!demo&&e.target===$('menu'))openMenu(false)});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){if(demo)endDemo();else openMenu(false)}});
 $('vol').addEventListener('input',()=>{const v=$('vol').value/100;try{localStorage.setItem('righthand_vol',v)}catch(e){}if(MASTER)MASTER.gain.value=v});
 try{const v=localStorage.getItem('righthand_vol');if(v!=null)$('vol').value=Math.round(v*100)}catch(e){}
 let rotDir=1;try{rotDir=localStorage.getItem('righthand_rot')==='-1'?-1:1}catch(e){}
@@ -1065,7 +1238,7 @@ function recStop(){if(!REC)return;const r=REC;REC=null;clearInterval(r.iv);try{r
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function showRec(){const on=!!REC,t=on?REC.frames/REC.sr:0;document.body.classList.toggle('rec',on);
   $('recBtn').textContent=on?tr('recStop'):tr('recStart');$('recBtn').classList.toggle('recon',on);$('recTime').textContent=on?mmss(t):'';updMenuSub()}
-function updMenuSub(){const sub=menuEl.querySelector('.sub');
+function updMenuSub(){if($('menu').classList.contains('open'))showGenre();const sub=menuEl.querySelector('.sub');
   const t=REC?'● REC '+mmss(REC.frames/REC.sr):songLoad>=0?'♪ '+(songLoad+1)+'…':auto&&auto.key?(curSong+1)+'-'+(Object.keys(SECS).indexOf(auto.key)+1)+'\n'+SECS[auto.key].name:auto?'AUTO':curSong?'SONG '+(curSong+1):'';if(sub.textContent!==t)sub.textContent=t}
 $('recBtn').addEventListener('click',()=>{if(REC)recStop();else{recStart();openMenu(false)}});
 window.addEventListener('keydown',e=>{if(e.key==='Shift'){keyShift=true;updShift()}});
@@ -1097,8 +1270,20 @@ function frame(){requestAnimationFrame(frame);if(!AC)return;
   stopEl.classList.toggle('wait',loopSt.some(l=>l.st==='stopping')||MEMS.some(m=>m.stopAt));
   const ph=on?((now-t0)%LOOP_LEN)/LOOP_LEN:0;
   loopSt.forEach((l,i)=>{const el=loopEls[i];
-    el.classList.toggle('queued',l.st==='queued');el.classList.toggle('on',l.st==='on');el.classList.toggle('stopping',l.st==='stopping');
-    if(l.st==='on'||l.st==='stopping')el.style.setProperty('--p',(l.d.reps?((now-t0)%loopLen(l))/loopLen(l):ph).toFixed(3))});
+    const playing=l.st==='on'||l.st==='stopping';
+    const other=playing&&l.playingBank!==bank;
+    const number=other?String(loopNumber(i,l.playingBank)):'';
+    if(playingNumbers[i].textContent!==number)playingNumbers[i].textContent=number;
+    el.classList.toggle('other',other);
+    el.classList.toggle('queued',l.st==='queued'||waitingLoops.has(l));
+    el.classList.toggle('on',l.st==='on'&&!other);
+    el.classList.toggle('stopping',l.st==='stopping');
+    if(playing){
+      const duration=l.src.buffer.duration;
+      const progress=Math.max(0,now-Math.max(t0,loopStart))%duration/duration;
+      el.style.setProperty('--p',progress.toFixed(3));
+    }
+  });
   MEMS.forEach((m,i)=>{const el=memEls[i],sub=el.querySelector('.sub');
     const am=!!auto,col=am?'159 208 255':m.st==='rec'?'255 60 60':m.st==='empty'?'170 170 180':'120 230 120';
     if(el._col!==col){el.style.setProperty('--c',col);el._col=col}
@@ -1124,7 +1309,7 @@ async function say(key,upper=false){
   const text=tr('d_'+key);
   capEl.textContent=text;
   capEl.classList.toggle('upper',upper);
-  $('demoX').classList.toggle('lower',['stop','song','flick','release','end'].includes(key));
+  $('demoX').classList.toggle('lower',['stop','song','genre','release','end'].includes(key));
   capEl.classList.add('show');
   capT=performance.now();
   capMin=1700+[...text].reduce((n,ch)=>n+(ch.charCodeAt(0)>255?2:1),0)*47;
@@ -1167,13 +1352,16 @@ async function demoScript(){
   await playDemoPads([[2,0],[4,0],[2,1],[4,1]]);
   await say('bank');
   await dw(900);
-  await tap(bankEls[1],()=>{bank=1;labelPads()});
+  await tap(bankEls[1],()=>selectBank(1));
+  await say('swap');
+  await tap(loopEls[4],()=>toggleLoop(loopSt[4]));
+  await toNextBar();
   await say('bankB');
   await playDemoPads([[2,3],[2,4],[2,2],[2,0]]);
   await dw(BEAT*1000);
 
   await say('repeat');
-  await tap(bankEls[0],()=>{bank=0;labelPads()});
+  await tap(bankEls[0],()=>selectBank(0));
   await holdShift();
   await move(padAt(0,4));
   f1.classList.add('down');
@@ -1229,25 +1417,25 @@ async function demoScript(){
   await dw(1800);
   await say('song');
   await move(menuEl);
-  f1.classList.add('down');
-  await dw(260);
-  popShow(true);
-  await say('flick');
-  await dw(900);
-  const night=2;
-  await move(popEls[night]);
-  popEls[night].classList.add('hot');
-  await say('release');
-  await dw(650);
-  f1.classList.remove('down');
-  popEls[night].classList.remove('hot');
-  popShow(false);
+  fpress();
+  await dw(220);
+  const example=2;
+  f1.classList.remove('show');
+  $('menu').append(capEl,$('demoX'));
+  openMenu(true);
+  await say('genre');
+  genreButtons[example].appendChild(f1);
+  f1.classList.add('show');
+  await dw(1450);
+  fpress();
   const session=demo;
-  const buffers=await renderSong(night,songBpm(night));
+  const buffers=await renderSong(example,songBpm(example));
   if(demo!==session)throw DEMO_STOP;
-  setSongBuffers(night,buffers);
-  flash(menuEl);
-  await dw(900);
+  setSongBuffers(example,buffers);
+  await dw(450);
+  closeDemoMenu();
+  await say('release');
+  await dw(700);
   await tap(loopEls[0],()=>toggleLoop(loopSt[0]));
   await dw(BAR*1000);
   await say('end');
@@ -1280,23 +1468,32 @@ async function playDemoPads(notes){
   }
 }
 
+function closeDemoMenu(){
+  openMenu(false);
+  f1.classList.remove('show');
+  $('app').append(f1,capEl,$('demoX'));
+}
 async function runDemo(){if(demo||!ready||songLoad>=0)return;audioCheck();if(!live())return;autoEnd();
+  if(retempoBusy)return;
   const song=curSong,buffers=loopSt.map(l=>l.buf);
-  if(curSong){stopAll(true);await pickSong(0);if(curSong||demo)return}
-  capT=0;capMin=0;demo={stop:false,timers:[],snap:MEMS.map(m=>m.ev.slice()),bank,song,buffers};
+  cachePut(sKey(song,BPM,loopBank),buffers);
+  capT=0;capMin=0;demo={stop:false,timers:[],snap:MEMS.map(m=>m.ev.slice()),bank:loopBank,song,buffers};
   const session=demo;
-  stopAll(true);bank=0;labelPads();document.body.classList.add('demo');
-  try{await demoScript()}catch(e){if(e!==DEMO_STOP)console.error(e)}
+  stopAll(true);bankChange=null;document.body.classList.add('demo');
+  try{
+    const initial=await renderSong(0,songBpm(0));
+    if(demo!==session)return;
+    setSongBuffers(0,initial);
+    await demoScript()
+  }catch(e){if(e!==DEMO_STOP)console.error(e)}
   if(demo===session)endDemo()}
 function endDemo(){if(!demo)return;const d=demo;d.stop=true;d.timers.forEach(clearTimeout);demo=null;
   reps.delete('demo');shiftPtr.delete('demo');updShift();
   for(const i of [0,2])if(bankEls[i].classList.contains('fx')){fxOff(i);bankEls[i].classList.remove('fx')}
   if(live())stopAll(true);
   MEMS.forEach((m,i)=>{m.ev=d.snap[i];m.st=m.ev.length?'stop':'empty';m.stopAt=0});memSave();   // メモリーは始める前に戻す
-  popShow(false);
-  popEls.forEach(el=>el.classList.remove('hot'));
-  setSongBuffers(d.song,d.buffers);
-  bank=d.bank;labelPads();
+  closeDemoMenu();
+  setSongBuffers(d.song,d.buffers,d.bank);
   capEl.classList.remove('show');f1.classList.remove('show','down');f2.classList.remove('show','down');document.body.classList.remove('demo')}
 $('demoX').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();endDemo()});
 $('demoBtn').addEventListener('click',()=>{openMenu(false);runDemo()});
@@ -1342,7 +1539,7 @@ function autoToneOff(){if(!FX)return;const t=AC.currentTime,f=FX.lp.frequency;f.
   f.exponentialRampToValueAtTime(20000,t+.6);FX.send.gain.setTargetAtTime(0,t,.1);FXB.lp=20000;FXB.send=0}
 /* 曲の切り替え：ループの音は「曲・テンポ・スウィング」ごとに作って取っておく（多くなったら古いものから捨てる）
    手で遊ぶときは、どの曲も MENU の BPM。自動演奏では、1曲目と始めたときの曲はその BPM、ほかは曲ごとのテンポ */
-let curSong=0,songBusy=false,songLoad=-1;const songCache=new Map(),SONG_MAX=7;
+let curSong=0,songBusy=false,songLoad=-1;const songCache=new Map(),SONG_MAX=10;
 const SONG_BARS=80;                                   // 1曲をこれくらい流したら次の曲へ（小節）
 // 1曲目は従来の保存値を使い、ほかの曲でのテンポ調整は曲ごとに覚える。
 const tempoKey=n=>n?'righthand_bpm_'+n:'righthand_bpm';
@@ -1370,17 +1567,139 @@ function useSongTempo(n){
   }
   showBpm();
 }
-const sKey=(n,b)=>n+'/'+b+'/'+SWING;
+const sKey=(n,b,part=0)=>[n,b,SWING,part].join('/');
 function cachePut(k,v){songCache.delete(k);songCache.set(k,v);while(songCache.size>SONG_MAX)songCache.delete(songCache.keys().next().value)}
 function withTimes(bpm,f){const b0=BPM;setTimes(bpm);try{return f()}finally{setTimes(b0)}}
 async function songMel(n){const s=SONGS[n];if(!n||s.mel)return;const mel={PIANO:[],EP:[]};
   for(const m of s.pent){mel.PIANO.push({buf:await rend(2,(c,o)=>piano(c,o,0,mtof(m),.9,1.6),{level:.6})});
     mel.EP.push({buf:await rend(2,(c,o)=>ep(c,o,0,mtof(m),.9,1.4),{level:.6})})}
   s.mel=mel}
-async function renderSong(n,bpm){const k=sKey(n,bpm);if(songCache.has(k))return songCache.get(k);
-  const out=[];
-  for(const d of SONGS[n].defs)out.push(await withTimes(bpm,()=>d.vinyl?Promise.resolve(vinylBuf()):rend(LOOP_LEN*(d.reps||1),d.fn,{loop:true,tail:2.5,level:d.lv})));
-  cachePut(k,out);return out}
+// 選択したBANKを裏で準備する。各ループの再生元は playingBank で個別に管理する。
+let loopBank=0,bankChange=null,loopStart=0;
+const rendering=new Map();
+const waitingLoops=new Map();
+function startWaitingLoops(){
+  if(retempoBusy||!live())return;
+  const now=AC.currentTime;
+  for(const [l,request] of waitingLoops){
+    if(!request.buffer)continue;
+    const {part,buffer,immediate}=request;
+    if(l.st==='off'){
+      const first=loopSt.find(other=>other.st==='queued'&&other.startAt===t0&&t0>now);
+      startLoop(l,immediate,first?.startAt,part,buffer);
+    }else{
+      if(request.at==null)request.at=immediate?now+.01:nextBar(now+.03);
+      if(request.at>now+.06)continue;
+      const at=Math.max(now,request.at);
+      const gain=l.g.gain;
+      gain.cancelScheduledValues(at);
+      gain.setTargetAtTime(0,at,.005);
+      l.src.stop(at+.03);
+      startLoop(l,false,at,part,buffer);
+    }
+    waitingLoops.delete(l);
+  }
+}
+function renderSong(n,bpm,part=0){
+  const key=sKey(n,bpm,part);
+  if(songCache.has(key))return Promise.resolve(songCache.get(key));
+  if(rendering.has(key))return rendering.get(key);
+  const swing=SWING;
+  const work=async()=>{
+    const buffers=[];
+    for(const d of arrangements[n][part]){
+      if(swing!==SWING)return null;
+      const buffer=await withTimes(bpm,()=>d.vinyl?vinylBuf(d.texture):
+        rend(LOOP_LEN*(d.reps||1),d.fn,{loop:true,tail:2.5,level:d.lv}));
+      buffers.push(buffer);
+    }
+    cachePut(key,buffers);
+    return buffers;
+  };
+  const job=work().finally(()=>rendering.delete(key));
+  rendering.set(key,job);
+  return job;
+}
+function showBank(i){
+  bank=i;
+  loopEls.forEach((el,j)=>el.querySelector('.lb').textContent=loopLabel(j,i));
+  labelPads();
+  bankEls.forEach((el,j)=>el.classList.toggle('wait',j===bank&&bank!==loopBank));
+}
+function installLoops(n,part,buffers){
+  loopBank=part;
+  bankChange=null;
+  loopSt.forEach((l,i)=>{
+    l.d=arrangements[n][part][i];
+    l.buf=buffers[i];
+  });
+  showBank(part);
+}
+function selectBank(i,at){
+  bankChange=null;
+  showBank(i);
+  if(retempoBusy)return;
+  if(i===loopBank&&at==null)return;
+  const key=sKey(curSong,BPM,i);
+  const change={at,key,buffers:i===loopBank?loopSt.map(l=>l.buf):songCache.get(key)};
+  bankChange=change;
+  if(change.buffers){updateBank(AC.currentTime);return}
+  renderSong(curSong,BPM,i).then(buffers=>{
+    if(bankChange!==change)return;
+    change.buffers=buffers;
+    updateBank(AC.currentTime);
+  }).catch(error=>{
+    console.error(error);
+    if(bankChange===change){bankChange=null;showBank(loopBank)}
+  });
+}
+function updateBank(now){
+  const change=bankChange;
+  if(!change||!change.buffers||retempoBusy||change.key!==sKey(curSong,BPM,bank))return;
+  // 手動選択は次に押せる音だけを更新する。8小節ごとの一括切り替えは自動演奏用。
+  if(change.at==null){
+    cachePut(sKey(curSong,BPM,loopBank),loopSt.map(l=>l.buf));
+    installLoops(curSong,bank,change.buffers);
+    return;
+  }
+  const playing=loopSt.some(l=>l.st!=='off');
+  if(playing){
+    if(change.at>now+.075)return;
+  }
+  if(playing&&change.at<now-.025){
+    change.at=nextBar(now+.025);
+    return;
+  }
+  const at=playing?Math.max(change.at,now):now;
+  cachePut(sKey(curSong,BPM,loopBank),loopSt.map(l=>l.buf));
+  installLoops(curSong,bank,change.buffers);
+  loopStart=playing?at:t0;
+  for(const l of loopSt){
+    if(l.st==='off')continue;
+    const restart=l.st==='on'||l.st==='queued';
+    if(l.src){
+      const gain=l.g.gain;
+      gain.cancelScheduledValues(at);
+      gain.setTargetAtTime(0,at,.006);
+      l.src.stop(at+.045);
+    }
+    l.src=null;
+    l.st='off';
+    if(restart)startLoop(l,false,at);
+  }
+  startWaitingLoops();
+}
+const autoParts=[0,1,2,0,3,2];
+function planPart(a,T){
+  const bars=a.songBars||0;
+  if(bars%8===4){
+    const part=autoParts[(Math.floor(bars/8)+1)%autoParts.length];
+    renderSong(curSong,BPM,part).catch(console.error);
+  }
+  if(bars&&bars%8===0&&!bankChange){
+    selectBank(autoParts[(bars/8)%autoParts.length],T);
+  }
+}
 async function songsPrep(){if(songBusy)return;songBusy=true;
   try{for(let n=0;n<SONGS.length;n++){if(!auto)break;await songMel(n);if(auto&&!songReady(n))await renderSong(n,songBpm(n))}}catch(e){console.error(e)}finally{songBusy=false}}
 const songReady=n=>songCache.has(sKey(n,songBpm(n)));
@@ -1389,21 +1708,23 @@ function swapSong(n,T){const bufs=songCache.get(sKey(n,songBpm(n)));
   for(const l of loopSt){if(l.src){try{const g=l.g.gain;g.cancelScheduledValues(T);g.setTargetAtTime(0,T,.35);l.src.stop(T+2.5)}catch(e){}}
     Object.assign(l,{src:null,st:'off',fade:false,committed:false,stopAt:0})}
   for(const m of MEMS)if(m.st==='play'||m.st==='rec'){m.st=m.ev.length?'stop':'empty';m.stopAt=0}
-  curSong=n;loopSt.forEach((l,i)=>{l.d=SONGS[n].defs[i];l.buf=bufs[i]});
+  waitingLoops.clear();curSong=n;installLoops(n,0,bufs);
   useSongTempo(n);t0=T;if(auto)auto.t0=t0}
 /* 自動演奏が終わったら、始めたときの曲とテンポに戻す（音がなければ作り直す） */
-function songRestore(base){if(curSong===base.song&&BPM===base.bpm)return;const now=AC?AC.currentTime:0;
+function songRestore(base){
+  bankChange=null;waitingLoops.clear();
+  if(curSong===base.song&&BPM===base.bpm&&loopBank===base.bank){showBank(loopBank);return}const now=AC?AC.currentTime:0;
   for(const l of loopSt){if(l.src){try{const g=l.g.gain;g.cancelScheduledValues(now);g.setTargetAtTime(0,now,.12);l.src.stop(now+.8)}catch(e){}}
     Object.assign(l,{src:null,st:'off',fade:false,committed:false,stopAt:0})}
-  curSong=base.song;useSongTempo(curSong);const bufs=songCache.get(sKey(curSong,BPM));
-  loopSt.forEach((l,i)=>{l.d=SONGS[curSong].defs[i];if(bufs)l.buf=bufs[i]});showBpm();updMenuSub();
+  curSong=base.song;useSongTempo(curSong);const bufs=songCache.get(sKey(curSong,BPM,base.bank));
+  installLoops(curSong,base.bank,bufs||[]);showBpm();updMenuSub();
   if(!bufs){retempoBusy=true;showBpm(tr('retempo'));
-    Promise.all(loopSt.map(renderLoop)).catch(e=>console.error(e)).finally(()=>{cachePut(sKey(curSong,BPM),loopSt.map(l=>l.buf));retempoBusy=false;showBpm()})}}
-/* 手で遊ぶとき：MENU のフリックで曲 n へ。鳴っているループは、次の小節の頭で新しい曲の同じループに入れ替わる */
-function setSongBuffers(n,bufs){
+    Promise.all(loopSt.map(renderLoop)).catch(e=>console.error(e)).finally(()=>{cachePut(sKey(curSong,BPM,loopBank),loopSt.map(l=>l.buf));retempoBusy=false;showBpm()})}}
+/* 手で遊ぶとき：MENU のジャンル選択で曲 n へ。鳴っているループは、次の小節の頭で新しい曲の同じループに入れ替わる */
+function setSongBuffers(n,bufs,part=0){
   useSongTempo(n);
   curSong=n;
-  loopSt.forEach((l,i)=>{l.d=SONGS[n].defs[i];l.buf=bufs[i]});
+  installLoops(n,part,bufs);
   updMenuSub();
 }
 async function pickSong(n){if(!ready||songLoad>=0)return;
@@ -1411,10 +1732,10 @@ async function pickSong(n){if(!ready||songLoad>=0)return;
   if(n===curSong||retempoBusy||demo)return;
   songLoad=n;
   updMenuSub();
-  const key=sKey(n,songBpm(n)),previousBpm=BPM;
+  const part=bank,key=sKey(n,songBpm(n),part),previousBpm=BPM;
   let bufs,T;
   try{
-    bufs=await renderSong(n,songBpm(n));
+    bufs=await renderSong(n,songBpm(n),part);
     // 切り替え直前まで旧テンポでメモリーと連打を進める。
     if(live()&&clockOn()){
       T=nextBar(AC.currentTime+.12);
@@ -1422,14 +1743,16 @@ async function pickSong(n){if(!ready||songLoad>=0)return;
     }
   }catch(e){console.error(e)}
   finally{songLoad=-1;updMenuSub()}
-  if(!bufs||auto||demo||retempoBusy||previousBpm!==BPM||key!==sKey(n,songBpm(n)))return;
-  cachePut(sKey(curSong,BPM),loopSt.map(l=>l.buf));
+  if(!bufs||auto||demo||retempoBusy||previousBpm!==BPM||key!==sKey(n,songBpm(n),part))return;
+  cachePut(sKey(curSong,BPM,loopBank),loopSt.map(l=>l.buf));
   const go=live()&&clockOn();
   if(!go||T==null||T<AC.currentTime)T=AC.currentTime;
   const was=loopSt.map(l=>l.st==='on'||l.st==='queued');
   for(const l of loopSt){if(l.src){try{const g=l.g.gain;g.cancelScheduledValues(T);g.setTargetAtTime(0,T,.006);l.src.stop(T+.08)}catch(e){}}
     Object.assign(l,{src:null,st:'off',fade:false,committed:false,stopAt:0})}
-  setSongBuffers(n,bufs);
+  const selected=bank;
+  waitingLoops.clear();
+  setSongBuffers(n,bufs,part);
   if(go){
     t0=T;
     metUntil=T;
@@ -1437,6 +1760,7 @@ async function pickSong(n){if(!ready||songLoad>=0)return;
     for(const m of MEMS)if(m.st==='play'||m.st==='rec')m.until=T;
     loopSt.forEach((l,i)=>{if(was[i])startLoop(l,false,T)});
   }
+  if(selected!==part)selectBank(selected);else startWaitingLoops();
   flash(menuEl)}
 /* メロディー：F マイナーの6音で短いフレーズを作り、少しずつ変えながらくり返す。
    1小節目の和音は D♭M9、2小節目は Cm11（ループに合わせる）。Cm の上では A♭ を避ける */
@@ -1453,7 +1777,7 @@ function planMel(a,sc,T){const barNo=Math.round((T-t0)/BAR),half=((barNo%2)+2)%2
     const st=n.st%16,d2=curSong?SONGS[curSong].mel&&SONGS[curSong].mel[sc.mel][d]:padBy(sc.mel+'\n'+NOTES[d]);if(d2)a.q.push({t:T+st*STEP+(st%2?SW:0)+(Math.random()-.5)*.012,d:d2})}}
 function planBar(T){const a=auto;
   if(a.pos>=a.len){const prev=a.key,K=Object.keys(SECS),n=K.indexOf(prev),NS=SONGS.length;let k,song=-1;
-    if(prev&&a.songTo>=0){song=a.songTo;k='intro'}                                            // MENU のフリック：選んだ曲の 1 へ
+    if(prev&&a.songTo>=0){song=a.songTo;k='intro'}                                            // MENU のジャンル選択：選んだ曲の 1 へ
     else if(prev&&a.songGo){song=(curSong+a.songGo+NS)%NS;k='intro'}                                // MEM1・2：次・前の曲の 1 へ
     else if(prev&&(a.skip||a.back))k=K[(n+(a.back?K.length-1:1))%K.length];                  // MEM3・4：場面を番号順に1つ進む・戻る（12 と 1 はつながる）
     else if(prev&&a.songBars>=SONG_BARS){song=(curSong+1)%NS;k='intro'}                     // しばらく流したら次の曲へ
@@ -1473,6 +1797,7 @@ function planBar(T){const a=auto;
     const sc=SECS[k];a.key=k;a.len=pick(sc.len);a.pos=0;a.motif=sc.mel?newMotif():null;a.play=false;a.blk=0;
     autoLoops(curSong&&danceOpening[k]||sc.loops,T);
     autoTone(sc,T,a.len);showAuto()}
+  planPart(a,T);
   const sc=SECS[a.key],last=a.pos===a.len-1;
   if(sc.mel&&a.pos>=1)planMel(a,sc,T);                            // 入ってすぐは弾かない
   /* 飾りはほんの少しだけ：ドラムが戻る直前の逆再生シンバルと、まれなベル */
@@ -1494,12 +1819,13 @@ function showAuto(){const on=!!auto;document.body.classList.toggle('auto',on);me
   updMenuSub();
   $('autoBtn').innerHTML=on?tr('autoStop'):tr('autoBtn')}
 function autoStart(){if(auto||demo||!ready||songLoad>=0)return;audioCheck();if(!live())return;
+  waitingLoops.clear();
   const fresh=!clockOn();if(fresh)t0=AC.currentTime+.15;
   auto={q:[],pos:0,len:0,key:null,fresh,t0,nextT:fresh?t0:nextBar(AC.currentTime+.35),iv:setInterval(autoTick,25)};
   MEMS.forEach((m,i)=>{if(m.st==='rec')memPress(i)});
-  auto.base=curSong;auto.baseBpm=BPM;auto.songTo=-1;cachePut(sKey(curSong,BPM),loopSt.map(l=>l.buf));songsPrep();
+  auto.baseBank=loopBank;auto.base=curSong;auto.baseBpm=BPM;auto.songTo=-1;cachePut(sKey(curSong,BPM,loopBank),loopSt.map(l=>l.buf));songsPrep();
   showAuto();autoTick()}
-function autoEnd(){if(!auto)return;clearInterval(auto.iv);const base={song:auto.base,bpm:auto.baseBpm};auto=null;autoToneOff();songRestore(base);showAuto()}
+function autoEnd(){if(!auto)return;clearInterval(auto.iv);const base={song:auto.base,bpm:auto.baseBpm,bank:auto.baseBank};auto=null;autoToneOff();songRestore(base);showAuto()}
 $('autoNext').addEventListener('click',()=>{openMenu(false);autoNext()});
 $('autoBtn').addEventListener('click',()=>{openMenu(false);if(auto){autoEnd();stopAll(false)}else autoStart()});
 
@@ -1556,10 +1882,20 @@ document.addEventListener('keydown',e=>{
    はじめに：触って音を解禁 → 全部の音を作る
    ============================================================ */
 let starting=false;
-/* タイトル：左から右へ、ふわふわと小さな暗いグレーの四角が数個飛ぶ（光らせない） */
-(()=>{const cv=$('fly'),cx=cv.getContext('2d'),N=6;let W=0,H=0,dpr=1,last=0;const ps=[];
-  const spawn=(p,first)=>{p.x=first?Math.random()*W:-20-Math.random()*W*.4;p.y=H*(.2+Math.random()*.6);p.v=14+Math.random()*22;
-    p.r=8+4*Math.floor(Math.random()*2);p.a=.35+Math.random()*.45;p.g=62+Math.floor(Math.random()*70);p.w=6+Math.random()*16;p.f=.25+Math.random()*.5;p.ph=Math.random()*6.3;p.tw=.8+Math.random()*1.6};
+/* タイトル：大きなセルにも明暗をつけ、暗いセルは光を弱める */
+(()=>{const cv=$('fly'),cx=cv.getContext('2d');let W=0,H=0,dpr=1,last=0;const ps=[];
+  const spawn=(p,first)=>{
+    p.x=first?Math.random()*W:-20-Math.random()*W*.4;
+    p.y=H*(.2+Math.random()*.6);
+    p.v=14+Math.random()*22;
+    p.a=p.opacity+Math.random()*p.variation;
+    const light=Math.random();
+    const gray=62+light*70+light*light*22;
+    p.g=Math.round(p.dim ? 52+light*22 : Math.max(p.floor,gray));
+    p.w=6+Math.random()*16;
+    p.f=.25+Math.random()*.5;
+    p.ph=Math.random()*6.3;
+  };
   const size=()=>{const r=cv.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)};
   function step(t){if($('start').style.display==='none')return;requestAnimationFrame(step);
     const r=cv.getBoundingClientRect();if(Math.abs(r.width-W)>1||Math.abs(r.height-H)>1)size();
@@ -1567,9 +1903,23 @@ let starting=false;
     for(const p of ps){p.x+=p.v*dt;p.ph+=dt;if(p.x>W+30)spawn(p,false);
       const y=p.y+Math.sin(p.ph*p.f*.9)*p.w,edge=Math.min(1,Math.max(0,p.x/(W*.15)),Math.max(0,(W-p.x)/(W*.15))),
         al=edge*(.3+.7*p.a),gr=p.g;
-      cx.shadowColor='rgba(150,153,160,'+(al*.6).toFixed(3)+')';cx.shadowBlur=p.r*1.2;
+      cx.shadowColor='rgba(150,153,160,'+(al*(p.dim ? .2 : .6)).toFixed(3)+')';cx.shadowBlur=p.r*1.2;
       cx.fillStyle='rgba('+gr+','+(gr+2)+','+(gr+8)+','+al.toFixed(3)+')';cx.fillRect(Math.round(p.x),Math.round(y),p.r,p.r)}}
-  size();for(let i=0;i<N;i++){const p={};spawn(p,true);ps.push(p)}requestAnimationFrame(step)})();
+  size();
+  const styles={
+    bright:{opacity:.68,variation:.16,floor:150},
+    light:{opacity:.58,variation:.18,floor:125},
+    normal:{opacity:.35,variation:.45,floor:0},
+    dim:{opacity:.26,variation:.16,dim:true}
+  };
+  for(const [count,r,style] of [[1,10,styles.bright],[1,5,styles.light],[1,12,styles.dim],[3,8,styles.normal],[2,5,styles.dim]]){
+    for(let i=0;i<count;i++){
+      const p={r,...style};
+      spawn(p,true);
+      ps.push(p);
+    }
+  }
+  requestAnimationFrame(step)})();
 async function boot(){if(starting)return;starting=true;
   ac();audioUnlock();keepAlive();
   if(matchMedia('(pointer:coarse)').matches){const de=document.documentElement;
@@ -1582,6 +1932,7 @@ async function boot(){if(starting)return;starting=true;
   let i=0,done=0;
   const worker=async()=>{while(i<jobs.length){const j=jobs[i++];try{await j()}catch(e){console.error(e)}done++;$('meter').style.width=(done/jobs.length*100)+'%'}};
   await Promise.all([worker(),worker(),worker(),worker()]);
+  cachePut(sKey(0,BPM),loopSt.map(l=>l.buf));
   ready=true;$('start').style.display='none';layout()}
 $('start').addEventListener('pointerdown',e=>{e.preventDefault();boot()});
 /* 一度開けば、電波がなくても開けるように（ページとアイコンをスマホに保存） */
