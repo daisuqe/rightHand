@@ -921,6 +921,10 @@ const live=()=>AC&&AC.state==='running'&&!audioStale;
    AudioContext を動かし直し、消音スイッチ対策の無音 <audio> も流し直す */
 // 読み上げの最中に音の出口（audioSession・無音 <audio>）を触ると、iPhone では声が止まる。AudioContext を動かし直すだけにする
 function audioRevive(){if(!AC||AC.state==='running')return;try{const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+// 読み上げが終わったあと（声が出ていない間）だけ：音の出口を音楽用（消音スイッチでも鳴る）に戻し、無音 <audio> も流し直す
+function audioAfterSpeech(){if(!AC||(TTS&&TTS.speaking))return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  keepAlive();audioRevive()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keepStop();else if(AC){ac();keepAlive()}});
 window.addEventListener('pageshow',()=>{if(AC)ac()});
 /* iPhone は「指を離した瞬間」でないと <audio> の再生を許さないことがある。
@@ -1432,7 +1436,7 @@ function readText(key,text){const r=READ[LANG]?.[key];return r?r.replace(/([、�
 function duck(on){if(!MASTER||!AC)return;const v=$('vol').value/100,g=MASTER.gain,t=AC.currentTime;   // 読んでいる間は音楽を下げる
   g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(on?v*.45:v,t+(on?.15:.5))}
 function speak(text,said=text){if(!TTS)return null;
-  return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(guard);duck(false);audioRevive();res()};
+  return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(guard);duck(false);setTimeout(audioAfterSpeech,60);res()};
     const u=new SpeechSynthesisUtterance(said),v=ttsVoice();
     if(v)u.voice=v;u.lang=v?.lang||{ja:'ja-JP',en:'en-US',ko:'ko-KR'}[LANG];
     u.rate=LANG==='en'?.95:LANG==='ko'?.95:1.0;u.pitch=1.08;u.volume=1;
@@ -1638,7 +1642,7 @@ async function runDemo(){if(demo||!ready||songLoad>=0)return;audioCheck();if(!li
   }catch(e){if(e!==DEMO_STOP)console.error(e)}
   if(demo===session)endDemo()}
 function endDemo(){if(!demo)return;const d=demo;d.stop=true;d.timers.forEach(clearTimeout);demo=null;
-  if(TTS)TTS.cancel();ttsBusy=null;duck(false);
+  if(TTS)TTS.cancel();ttsBusy=null;duck(false);setTimeout(audioAfterSpeech,120);
   reps.delete('demo');shiftPtr.delete('demo');updShift();
   for(const i of [0,2])if(bankEls[i].classList.contains('fx')){fxOff(i);bankEls[i].classList.remove('fx')}
   if(live())stopAll(true);
