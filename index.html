@@ -917,6 +917,11 @@ function audioReset(){
 /* 触るたびに：止まっていれば作り直す（ループも止まる）。動いていれば無音の <audio> を続ける */
 function audioCheck(){if(!AC||AC.state!=='running'||audioStale)audioReset();else{audioUnlock();keepAlive()}}
 const live=()=>AC&&AC.state==='running'&&!audioStale;
+/* 読み上げ（speechSynthesis）のあと：iPhone では音の出口が読み上げに取られて、音楽が止まったままになることがある。
+   AudioContext を動かし直し、消音スイッチ対策の無音 <audio> も流し直す */
+function audioRevive(){if(!AC)return;if(AC.state!=='running'){try{const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  keepAlive()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keepStop();else if(AC){ac();keepAlive()}});
 window.addEventListener('pageshow',()=>{if(AC)ac()});
 /* iPhone は「指を離した瞬間」でないと <audio> の再生を許さないことがある。
@@ -1288,7 +1293,10 @@ window.addEventListener('resize',layout);window.addEventListener('orientationcha
 function frame(){requestAnimationFrame(frame);if(!AC)return;
   const now=AC.currentTime;
   if(AC.state==='running'&&!document.hidden){const w=performance.now();
-    if(now!==lastCT){lastCT=now;lastWall=w}else if(lastWall&&w-lastWall>1500)audioStale=true}
+    if(now!==lastCT){lastCT=now;lastWall=w}
+    else if(lastWall&&w-lastWall>1500){
+      // 使い方ムービーの読み上げ中、iPhone は音の時計を止めることがある。止まったと決めず、動かし直す
+      if(demo){audioRevive();lastWall=w}else audioStale=true}}
   const on=clockOn()&&now>=t0,beat=on?Math.floor((now-t0)/BEAT)%4:-1,frac=on?((now-t0)/BEAT)%1:1;
   menuEl.classList.toggle('beat1',beat===0&&frac<.35);menuEl.classList.toggle('beat',beat>0&&frac<.35);
   stopEl.classList.toggle('wait',loopSt.some(l=>l.st==='stopping')||MEMS.some(m=>m.stopAt));
@@ -1425,13 +1433,13 @@ function readText(key,text){const r=READ[LANG]?.[key];return r?r.replace(/([、�
 function duck(on){if(!MASTER||!AC)return;const v=$('vol').value/100,g=MASTER.gain,t=AC.currentTime;   // 読んでいる間は音楽を下げる
   g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(on?v*.45:v,t+(on?.15:.5))}
 function speak(text,said=text){if(!TTS)return null;
-  return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(guard);duck(false);res()};
+  return new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;clearTimeout(guard);duck(false);audioRevive();res()};
     const u=new SpeechSynthesisUtterance(said),v=ttsVoice();
     if(v)u.voice=v;u.lang=v?.lang||{ja:'ja-JP',en:'en-US',ko:'ko-KR'}[LANG];
     u.rate=LANG==='en'?.95:LANG==='ko'?.95:1.0;u.pitch=1.08;u.volume=1;
-    u.onend=fin;u.onerror=fin;
+    u.onstart=()=>audioRevive();u.onend=fin;u.onerror=fin;
     const guard=setTimeout(fin,1500+[...text].length*(LANG==='en'?110:190));   // 終わりの知らせが来ない端末のための保険
-    TTS.cancel();duck(true);TTS.speak(u)})}
+    TTS.cancel();duck(true);TTS.speak(u);audioRevive()})}
 function ttsPrime(){if(!TTS)return;try{TTS.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;TTS.speak(u)}catch(e){}}   // iPhone はタップの中で一度話させないと声が出ない
 async function say(key,upper=false){
   if(ttsBusy){await ttsBusy;if(!demo||demo.stop)throw DEMO_STOP;await dw(350)}
@@ -1461,7 +1469,9 @@ function place(f,el){
 }
 async function move(el,f=f1){place(f,el);await dw(560)}
 function fpress(f=f1){f.classList.add('down');setTimeout(()=>f.classList.remove('down'),140)}
-async function tap(el,fn,f=f1){await move(el,f);fpress(f);fn();flash(el)}
+async function tap(el,fn,f=f1){await move(el,f);
+  if(AC&&AC.state!=='running'){audioRevive();await Promise.race([AC.resume().catch(()=>{}),dw(400)])}   // 読み上げで音が止まっていたら動かしてから押す
+  fpress(f);fn();flash(el)}
 const padAt=(r,c)=>padEls[r*6+c].el,dAt=(r,c)=>BANKS[bank][r][c];
 function hitAt(r,c){const d=dAt(r,c);hitPad(d,padAt(r,c));recHit(d,AC.currentTime)}
 
