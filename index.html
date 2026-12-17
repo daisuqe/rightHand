@@ -919,9 +919,8 @@ function audioCheck(){if(!AC||AC.state!=='running'||audioStale)audioReset();else
 const live=()=>AC&&AC.state==='running'&&!audioStale;
 /* 読み上げ（speechSynthesis）のあと：iPhone では音の出口が読み上げに取られて、音楽が止まったままになることがある。
    AudioContext を動かし直し、消音スイッチ対策の無音 <audio> も流し直す */
-function audioRevive(){if(!AC)return;if(AC.state!=='running'){try{const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
-  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  keepAlive()}
+// 読み上げの最中に音の出口（audioSession・無音 <audio>）を触ると、iPhone では声が止まる。AudioContext を動かし直すだけにする
+function audioRevive(){if(!AC||AC.state==='running')return;try{const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)keepStop();else if(AC){ac();keepAlive()}});
 window.addEventListener('pageshow',()=>{if(AC)ac()});
 /* iPhone は「指を離した瞬間」でないと <audio> の再生を許さないことがある。
@@ -1437,9 +1436,9 @@ function speak(text,said=text){if(!TTS)return null;
     const u=new SpeechSynthesisUtterance(said),v=ttsVoice();
     if(v)u.voice=v;u.lang=v?.lang||{ja:'ja-JP',en:'en-US',ko:'ko-KR'}[LANG];
     u.rate=LANG==='en'?.95:LANG==='ko'?.95:1.0;u.pitch=1.08;u.volume=1;
-    u.onstart=()=>audioRevive();u.onend=fin;u.onerror=fin;
+    u.onend=fin;u.onerror=fin;
     const guard=setTimeout(fin,1500+[...text].length*(LANG==='en'?110:190));   // 終わりの知らせが来ない端末のための保険
-    TTS.cancel();duck(true);TTS.speak(u);audioRevive()})}
+    TTS.cancel();duck(true);TTS.speak(u)})}
 function ttsPrime(){if(!TTS)return;try{TTS.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;TTS.speak(u)}catch(e){}}   // iPhone はタップの中で一度話させないと声が出ない
 async function say(key,upper=false){
   if(ttsBusy){await ttsBusy;if(!demo||demo.stop)throw DEMO_STOP;await dw(350)}
