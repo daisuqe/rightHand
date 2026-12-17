@@ -1345,6 +1345,9 @@ async function cue(lead=560,min=300){const ms=Math.max(min,sayCue.t+sayCue.ms-pe
    次の字幕は、前の読み上げが終わってから出す。読んでいる間は音楽を少し下げる
    ============================================================ */
 const TTS=window.speechSynthesis||null;let ttsBusy=null;
+/* iPhone・iPad では声と音楽を同時に鳴らせない（音楽が鳴り出すと声が消え、声が鳴り出すと音楽が消える）。
+   そこで iPhone では、字幕を読み終えてから指を動かして音を出す */
+const TTS_SERIAL=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const VOICE_LANG={ja:'ja',en:'en',ko:'ko'};
 /* 声を選ぶ順：女の子の声 ＞ 若い女性 ＞ 女性。端末ごとの声の名前（Windows・Edge・Mac/iPhone・Android）
    ja  女の子：Aoi（Edge）・Sayaka（Windows）／若い女性：Mayu・Nanami・Shiori（Edge）・Ayumi（Windows）／女性：Kyoko・O-ren（Mac/iPhone）・Haruka（Windows）・Google
@@ -1458,6 +1461,7 @@ async function say(key,upper=false){
   $('demoX').classList.toggle('lower',['song','genre','release','end'].includes(key));
   capEl.classList.add('show');
   capT=performance.now();
+  if(TTS_SERIAL&&ttsBusy){await ttsBusy;if(!demo||demo.stop)throw DEMO_STOP;ttsBusy=null;await dw(250)}
   capMin=ttsBusy?1200:1700+[...text].reduce((n,ch)=>n+(ch.charCodeAt(0)>255?2:1),0)*47;
 }
 function place(f,el){
